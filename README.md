@@ -1,6 +1,6 @@
 # govfresh-ui
 
-GovFresh's Bootstrap-based UI system, used by `govfresh.github.io`, `schemaGov` and `lukefretwell.github.io`.
+GovFresh's Bootstrap-based UI system, used by `govfresh.github.io`, `schemaGov` and `lukefretwell.github.io`, and being adopted by `southern-unionists`.
 
 Policy this implements — accent color, typography, accessibility baseline — is canonical in [govfresh-standards](https://github.com/govfresh/govfresh-standards), not here.
 

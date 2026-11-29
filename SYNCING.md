@@ -1,6 +1,6 @@
 # Updating an govfresh-ui consumer
 
-Consumer repositories (`lukefretwell.github.io`, `govfresh.github.io`, `schemaGov`) vendor the bundle so they remain deployable independently from plain static hosting.
+Consumer repositories (`lukefretwell.github.io`, `govfresh.github.io`, `schemaGov`, `southern-unionists`) vendor the bundle so they remain deployable independently from plain static hosting.
 
 ## Bundle files
 
@@ -34,6 +34,10 @@ sed 's#\.\./vendor/fonts/#/assets/fonts/#g' theme/gf-theme.css > <consumer>/asse
 
 `scripts/check-sync.js` already normalizes this substitution away before diffing, so it won't false-positive as drift. Font *files* themselves (`vendor/fonts/*.woff2`) still need to be copied byte-for-byte into the consumer's existing `assets/fonts/` tree.
 
+## New consumers
+
+`check-sync.js` skips a registered consumer until it has an `assets/gf-ui/` folder. To adopt, copy the bundle files above into it. From then on the script tracks the consumer, and `--write` adds every shared include and layout, replacing same-named local files.
+
 ## schemaGov (Eleventy)
 
 schemaGov is Eleventy with `public/` as its passthrough root. It consumes govfresh-ui the same way the Jekyll sites do — byte-identical, never hand-ported:
@@ -53,7 +57,7 @@ Body background/text, the dark palette, visited-link color, prose links, blockqu
 
 ## Update procedure
 
-Fast path: `node scripts/check-sync.js --write` re-vendors every drifted file into all three consumers (with font-path rewriting); then review each consumer's diff. Plain `node scripts/check-sync.js` reports drift and style-override violations, and exits 1.
+Fast path: `node scripts/check-sync.js --write` re-vendors every drifted file into every consumer (with font-path rewriting); then review each consumer's diff. Plain `node scripts/check-sync.js` reports drift and style-override violations, and exits 1.
 
 
 1. Confirm the consumer has no unrelated uncommitted changes.
