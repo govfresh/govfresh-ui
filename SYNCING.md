@@ -14,6 +14,10 @@ vendor/fonts/                        -> consumer's own assets/fonts/ (see below)
 theme/gf-theme.css                   -> assets/gf-ui/gf-theme.css
 theme/gf-components.css              -> assets/gf-ui/gf-components.css
 js/cta-banner.js                     -> assets/gf-ui/cta-banner.js
+js/leaflet-map.js                    -> assets/gf-ui/leaflet-map.js    (only if the site has a map)
+vendor/leaflet/                      -> assets/gf-ui/leaflet/          (only if the site has a map)
+js/bar-chart.js                      -> assets/gf-ui/bar-chart.js      (only if the site has a chart)
+vendor/chartjs/                      -> assets/gf-ui/chartjs/          (only if the site has a chart)
 js/analytics.js                      -> js/analytics.js (NOT assets/gf-ui/ — see below)
 favicon/site.webmanifest             -> assets/img/favicon/site.webmanifest (NOT assets/gf-ui/ — see below)
 includes/*.html                      -> _includes/<same filename>

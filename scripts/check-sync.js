@@ -39,6 +39,15 @@ const trackedFiles = [
   { sourcePath: 'vendor/bootstrap.min.css', consumerPath: 'assets/gf-ui/bootstrap.min.css' },
   { sourcePath: 'vendor/bootstrap.bundle.min.js', consumerPath: 'assets/gf-ui/bootstrap.bundle.min.js' },
   { sourcePath: 'js/cta-banner.js', consumerPath: 'assets/gf-ui/cta-banner.js' },
+  { sourcePath: 'js/leaflet-map.js', consumerPath: 'assets/gf-ui/leaflet-map.js' },
+  { sourcePath: 'js/bar-chart.js', consumerPath: 'assets/gf-ui/bar-chart.js' },
+  // Third-party libraries, tracked only in consumers that have copied them.
+  ...['leaflet/leaflet.js', 'leaflet/leaflet.js.map', 'leaflet/leaflet.css', 'leaflet/LICENSE',
+    'leaflet/images/layers.png', 'leaflet/images/layers-2x.png', 'leaflet/images/marker-icon.png',
+    'leaflet/images/marker-icon-2x.png', 'leaflet/images/marker-shadow.png',
+    'chartjs/chart.umd.min.js', 'chartjs/chart.umd.min.js.map', 'chartjs/LICENSE.md', 'chartjs/LICENSE-kurkle-color.md']
+    .filter((file) => existsSync(path.join(root, 'vendor', file)))
+    .map((file) => ({ sourcePath: `vendor/${file}`, consumerPath: `assets/gf-ui/${file}` })),
   { sourcePath: 'js/analytics.js', consumerPath: 'js/analytics.js', partialsOnly: true },
   { sourcePath: 'js/toc-active.js', consumerPath: 'js/toc-active.js', partialsOnly: true },
   { sourcePath: 'js/toc-active.js', consumerPath: 'assets/gf-ui/toc-active.js', partialsOff: true },
