@@ -14,6 +14,7 @@ vendor/fonts/                        -> consumer's own assets/fonts/ (see below)
 theme/gf-theme.css                   -> assets/gf-ui/gf-theme.css
 theme/gf-components.css              -> assets/gf-ui/gf-components.css
 js/cta-banner.js                     -> assets/gf-ui/cta-banner.js
+js/share.js                          -> assets/gf-ui/share.js          (needed by includes/share.html)
 js/leaflet-map.js                    -> assets/gf-ui/leaflet-map.js    (only if the site has a map)
 vendor/leaflet/                      -> assets/gf-ui/leaflet/          (only if the site has a map)
 js/bar-chart.js                      -> assets/gf-ui/bar-chart.js      (only if the site has a chart)

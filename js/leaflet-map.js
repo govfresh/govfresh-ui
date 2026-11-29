@@ -63,6 +63,36 @@
       if (marker.path) path.push([marker.lat, marker.lng]);
     });
     if (path.length > 1) L.polyline(path, { weight: 2, className: 'gf-map-path' }).addTo(map);
+    list(wrapper, data.markers || []);
+  }
+
+  // The same places as text, for anyone who can't use the map or pick apart
+  // overlapping pins.
+  function list(wrapper, markers) {
+    if (!markers.length) return;
+    var details = el('details', '', 'gf-map-list p-2');
+    details.appendChild(el('summary', 'List of places'));
+    var items = el('ul', '', 'mt-2 mb-0');
+    markers.forEach(function (marker) {
+      var item = el('li', '', 'mb-2');
+      item.appendChild(marker.url ? link(marker.url, marker.title) : document.createTextNode(marker.title));
+      [marker.meta, marker.text].forEach(function (line) {
+        if (line) item.appendChild(el('div', line));
+      });
+      if (marker.source) {
+        var source = el('div', 'Source: ');
+        source.appendChild(marker.sourceUrl ? link(marker.sourceUrl, marker.source) : document.createTextNode(marker.source));
+        item.appendChild(source);
+      }
+      if (marker.directions) {
+        var directions = link('https://www.google.com/maps/place/' + marker.lat + ',' + marker.lng, 'Directions');
+        directions.setAttribute('aria-label', 'Directions to ' + marker.title);
+        item.appendChild(directions);
+      }
+      items.appendChild(item);
+    });
+    details.appendChild(items);
+    wrapper.appendChild(details);
   }
 
   // Default marker images sit beside the vendored Leaflet.
