@@ -42,6 +42,20 @@ A headed list of links, for sources and related pages. Params: `items` (each wit
 {% include link-list.html items=page.sources heading="Links" %}
 ```
 
+## `timeline-item.html`
+
+One timeline entry. Params: `title`, `url`, `date` (already formatted), `icon`. The site decides which entries to show and in what order:
+
+```liquid
+<ul class="timeline">
+  {% for event in events %}{% include timeline-item.html title=event.title url=event.url date=event.date %}{% endfor %}
+</ul>
+```
+
+## `photo-card.html` and `term-card.html`
+
+Card columns for a gallery and a glossary. Both take explicit params, so a site maps its own field names to them. `photo-card.html`: `image`, `url`, `title`, `alt`, `width`, `height`, `caption`, `heading`. `term-card.html`: `title`, `url`, `description`, `icon`, `heading`.
+
 ## `fact-card.html`
 
 One short fact as a card column. Params: `text`, optional `url`, `title` and `icon`. Wrap the cards in a row:
