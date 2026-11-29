@@ -32,7 +32,25 @@ Params: `href`, `label`. Deliberately takes explicit params rather than reading 
 
 ## `footer-nav.html`
 
-No params — reads `site.data.nav.docs` directly, same data source as `nav.html`. Byte-identical between consumers already, so no parameterization was needed.
+No params — reads `site.data.nav.docs` directly, same data source as `nav.html`. An optional `site.data.nav.footer` list (`title`, `url`) adds a second row of links that appear in the footer only, for pages that don't belong in the navbar.
+
+## `link-list.html`
+
+A headed list of links, for sources and related pages. Params: `items` (each with `title` or `name`, `url` or `link`, optional `source`), `heading`, optional `id`. Absolute links open in a new tab. Renders nothing when the list is empty.
+
+```liquid
+{% include link-list.html items=page.sources heading="Links" %}
+```
+
+## `fact-card.html`
+
+One short fact as a card column. Params: `text`, optional `url`, `title` and `icon`. Wrap the cards in a row:
+
+```liquid
+<div class="row row-cols-1 row-cols-md-3 card-group">
+  {% for fact in page.facts %}{% include fact-card.html text=fact %}{% endfor %}
+</div>
+```
 
 ## `footer.html`
 
