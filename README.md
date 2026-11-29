@@ -173,5 +173,7 @@ Third-party files in `vendor/` keep their own licenses, which the MIT license ab
 |---|---|
 | Bootstrap (`vendor/bootstrap.*`) | [MIT](https://github.com/twbs/bootstrap/blob/main/LICENSE) |
 | Public Sans (`vendor/fonts/public-sans/`) | [SIL Open Font License 1.1](vendor/fonts/public-sans/OFL.txt) |
+| Leaflet 1.9.4 (`vendor/leaflet/`) | [BSD 2-Clause](vendor/leaflet/LICENSE) |
+| Chart.js 4.5.1 (`vendor/chartjs/`) | [MIT](vendor/chartjs/LICENSE.md), including [@kurkle/color](vendor/chartjs/LICENSE-kurkle-color.md) |
 | Roboto Mono (`vendor/fonts/roboto-mono/`) | [SIL Open Font License 1.1](vendor/fonts/roboto-mono/OFL.txt) |
 | Font Awesome Free icons (`vendor/icons/`) | [CC BY 4.0](https://fontawesome.com/license/free) |

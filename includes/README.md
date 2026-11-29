@@ -56,6 +56,18 @@ One timeline entry. Params: `title`, `url`, `date` (already formatted), `icon`. 
 
 Card columns for a gallery and a glossary. Both take explicit params, so a site maps its own field names to them. `photo-card.html`: `image`, `url`, `title`, `alt`, `width`, `height`, `caption`, `heading`. `term-card.html`: `title`, `url`, `description`, `icon`, `heading`.
 
+## `leaflet-map.html`
+
+A map with markers and popups. Param: `data`, a JSON string built by the site (shape documented at the top of the file). No inline script: the data sits in an `application/json` block and `js/leaflet-map.js` reads it. A site with a map also copies `vendor/leaflet/` (see `SYNCING.md`) and allows `https:` images in its CSP for the OpenStreetMap tiles.
+
+## `bar-chart.html`
+
+A horizontal bar chart plus the same figures in a table. Params: `data` (list of `label`, `value`), `label`, `heading_label`. A site with a chart also copies `vendor/chartjs/`.
+
+```liquid
+{% include bar-chart.html data=site.data.soldiers label="Union soldiers" heading_label="State" %}
+```
+
 ## `fact-card.html`
 
 One short fact as a card column. Params: `text`, optional `url`, `title` and `icon`. Wrap the cards in a row:
