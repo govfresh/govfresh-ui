@@ -1,6 +1,6 @@
 # govfresh-ui
 
-GovFresh's Bootstrap-based UI system, used by `govfresh.github.io`, `schemaGov` and `lukefretwell.github.io`, and being adopted by `southern-unionists`.
+GovFresh's Bootstrap-based UI system, used by `govfresh.github.io`, `schemaGov`, `lukefretwell.github.io` and `southern-unionists`.
 
 Policy this implements — accent color, typography, accessibility baseline — is canonical in [govfresh-standards](https://github.com/govfresh/govfresh-standards), not here.
 
@@ -153,7 +153,7 @@ Accumulated authoring rules for anyone (human or agent) writing markup against t
 - **No `text-uppercase` eyebrow/caption labels.** Full caps reads as shouting and turns an ordinary word ("sections", "schemas") into something a reader has to re-parse as "not really a word". Use the `.gf-eyebrow` class (`theme/gf-components.css`) instead, and keep the label text itself in sentence case.
 - **Badges are regular weight, not bold** (`.badge` sets `font-weight: 400` in `theme/gf-components.css`). A status tag is a label, not emphasis — don't reintroduce bold with an inline style or a wrapping `<strong>`.
 - **Don't use `<strong>` unless the content genuinely needs emphasis and that's actually been asked for.** It's not a default way to make a name or title stand out — links, headings, and table structure already carry that weight. Reach for it only when someone explicitly wants a word or phrase emphasized.
-- **Never make a heading (`h1`–`h6`) or a table header cell (`th`) a link.** Making things linkable is good, but a clickable heading or column header reads as ambiguous — is it a label or a control? Link the body text/data cell instead, or use the stretched-link pattern (`.card .body-link::after`, see "Badges" section of `gf-components.css`) to make an entire card clickable via one visible link elsewhere in it.
+- **Don't make a heading (`h1`–`h6`) or a table header cell (`th`) a link, except a card title.** A clickable page or section heading, or column header, reads as ambiguous — is it a label or a control? Link the body text/data cell instead. A card title is the exception: it names the thing the card opens, so link it with `.card-link`, which stretches the link over the whole card (as `card-grid.html`, `photo-card.html` and `term-card.html` do). A card with no title link can use `.card .body-link::after` on one visible link elsewhere in it.
 - **Button/link labels are noun phrases, not verb phrases.** "Specification", not "Read the specification"; "Core profile", not "or see the core profile". The control itself (a `<button>`/`<a class="btn">`, or its position as a link) already signals that clicking does something — restating the action in the label is redundant, and inconsistent verb choices ("Read"/"See"/"View"/"Go to") across a page read as sloppier than they are. Says what you'll get, not what to do to get it.
 
 ## Development notes
