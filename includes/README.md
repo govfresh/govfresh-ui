@@ -58,7 +58,7 @@ Card columns for a gallery and a glossary. Both take explicit params, so a site 
 
 ## `leaflet-map.html`
 
-A map with markers and popups. Param: `data`, a JSON string built by the site (shape documented at the top of the file). No inline script: the data sits in an `application/json` block and `js/leaflet-map.js` reads it. A site with a map also copies `vendor/leaflet/` (see `SYNCING.md`) and allows `https:` images in its CSP for the OpenStreetMap tiles.
+A map with markers and popups. Param: `data`, a JSON string built by the site (shape documented at the top of the file). Below the map it adds a "List of places" toggle with the same content as the pins. No inline script: the data sits in an `application/json` block and `js/leaflet-map.js` reads it. A site with a map also copies `vendor/leaflet/` (see `SYNCING.md`) and allows `https:` images in its CSP for the OpenStreetMap tiles.
 
 ## `bar-chart.html`
 
@@ -92,7 +92,7 @@ No params — four fixed-path `<link>` tags (SVG icon, `.ico` fallback, apple-to
 
 ## `share.html`
 
-No params beyond `page.url`/`page.title`, already in scope. Fixed set of platforms (LinkedIn, Bluesky, Mastodon, X, Facebook, email, copy-link). The copy-link control is a real `<button>`, not an `<a href="javascript:void(0)">` — pick this version over either consumer's prior implementation if you find an older copy elsewhere.
+No params beyond `page.url`/`page.title`, already in scope. Fixed set of platforms (LinkedIn, Bluesky, Mastodon, X, Facebook, email, copy-link). The copy-link control is a real `<button>` handled by `js/share.js` (which the include loads, so a site needs no `copyLink()` of its own and no `'unsafe-inline'`), not an `<a href="javascript:void(0)">` — pick this version over either consumer's prior implementation if you find an older copy elsewhere.
 
 ## `author.html`
 

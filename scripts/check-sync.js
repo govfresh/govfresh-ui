@@ -39,6 +39,7 @@ const trackedFiles = [
   { sourcePath: 'vendor/bootstrap.min.css', consumerPath: 'assets/gf-ui/bootstrap.min.css' },
   { sourcePath: 'vendor/bootstrap.bundle.min.js', consumerPath: 'assets/gf-ui/bootstrap.bundle.min.js' },
   { sourcePath: 'js/cta-banner.js', consumerPath: 'assets/gf-ui/cta-banner.js' },
+  { sourcePath: 'js/share.js', consumerPath: 'assets/gf-ui/share.js' },
   { sourcePath: 'js/leaflet-map.js', consumerPath: 'assets/gf-ui/leaflet-map.js' },
   { sourcePath: 'js/bar-chart.js', consumerPath: 'assets/gf-ui/bar-chart.js' },
   // Third-party libraries, tracked only in consumers that have copied them.
