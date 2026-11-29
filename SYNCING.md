@@ -37,6 +37,8 @@ Both consumers already had their own `/assets/fonts/public-sans/...` and `/asset
 sed 's#\.\./vendor/fonts/#/assets/fonts/#g' theme/gf-theme.css > <consumer>/assets/gf-ui/gf-theme.css
 ```
 
+A site served from a subfolder (`baseurl`, e.g. a GitHub project page) can't use a root path: use `../fonts/`, relative to `assets/gf-ui/`, as `southern-unionists` does.
+
 `scripts/check-sync.js` already normalizes this substitution away before diffing, so it won't false-positive as drift. Font *files* themselves (`vendor/fonts/*.woff2`) still need to be copied byte-for-byte into the consumer's existing `assets/fonts/` tree.
 
 ## New consumers

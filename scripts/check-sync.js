@@ -25,7 +25,7 @@ const consumers = [
   // jekyllInclude), so they are vendored byte-identical — never hand-ported.
   { name: 'schemaGov', dir: path.join(root, '..', '..', 'govfresh', 'schemaGov', 'public'), siteRoot: path.join(root, '..', '..', 'govfresh', 'schemaGov'), fontsPrefix: 'fonts/', partials: false,
     includeOnly: ['nav.html', 'footer.html', 'footer-nav.html', 'cta-banner.html', 'favicon.html'] },
-  { name: 'southern-unionists', dir: path.join(root, '..', '..', 'lukefretwell', 'southern-unionists'), fontsPrefix: '/assets/fonts/', partials: true },
+  { name: 'southern-unionists', dir: path.join(root, '..', '..', 'lukefretwell', 'southern-unionists'), fontsPrefix: '../fonts/', partials: true },
 ];
 
 // sourcePath is relative to govfresh-ui; consumerPath is relative to the consumer
