@@ -25,6 +25,7 @@ const consumers = [
   // jekyllInclude), so they are vendored byte-identical — never hand-ported.
   { name: 'schemaGov', dir: path.join(root, '..', '..', 'govfresh', 'schemaGov', 'public'), siteRoot: path.join(root, '..', '..', 'govfresh', 'schemaGov'), fontsPrefix: 'fonts/', partials: false,
     includeOnly: ['nav.html', 'footer.html', 'footer-nav.html', 'cta-banner.html', 'favicon.html'] },
+  { name: 'southern-unionists', dir: path.join(root, '..', '..', 'lukefretwell', 'southern-unionists'), fontsPrefix: '/assets/fonts/', partials: true },
 ];
 
 // sourcePath is relative to govfresh-ui; consumerPath is relative to the consumer
@@ -95,6 +96,13 @@ function compare(relSource, sourceBuf, consumer, consumerFullPath, addIfMissing 
 }
 
 for (const consumer of consumers) {
+  // A registered consumer that has not vendored the bundle yet is left alone:
+  // its own same-named includes are not drift, and --write must not replace
+  // them before the site is ready.
+  if (!existsSync(path.join(consumer.dir, 'assets', 'gf-ui'))) {
+    console.log(`SKIPPED: ${consumer.name} has no assets/gf-ui/ folder`);
+    continue;
+  }
   for (const f of trackedFiles) {
     if (f.partialsOnly && !consumer.partials) continue;
     if (f.partialsOff && consumer.partials) continue;
