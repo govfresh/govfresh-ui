@@ -54,7 +54,7 @@ One timeline entry. Params: `title`, `url`, `date` (already formatted), `icon`. 
 
 ## `photo-card.html` and `term-card.html`
 
-Card columns for a gallery and a glossary. Both take explicit params, so a site maps its own field names to them. `photo-card.html`: `image`, `url`, `title`, `alt`, `width`, `height`, `caption`, `heading`. `term-card.html`: `title`, `url`, `description`, `icon`, `heading`.
+Card columns for a gallery and a glossary. Both take explicit params, so a site maps its own field names to them. `photo-card.html`: `image` (site path or full https address), `url`, `title`, `alt`, `width`, `height`, `caption`, `heading`, and an optional `badge`, `badge_class`, `badge_title`. `term-card.html`: `title`, `url`, `description`, `icon`, `heading`.
 
 ## `leaflet-map.html`
 
