@@ -511,6 +511,28 @@ strong {
 .gf-map .leaflet-container a.btn { color: var(--bs-body-bg); }
 .gf-map .leaflet-container a.btn:hover { color: var(--bs-body-color); }
 
+.gf-map-compact .gf-map-canvas { height: 420px; }
+
+/* Font Awesome icon markers (icons with "html" in leaflet-map.html). */
+.leaflet-marker-icon.gf-map-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--bs-body-color);
+    color: var(--bs-body-bg);
+    border: 2px solid var(--bs-body-bg);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .4);
+    font-size: 15px;
+}
+.leaflet-marker-icon.gf-map-badge i { line-height: 1; }
+
+/* The data behind a chart or map, as a table in a closed accordion under it
+   (bar-chart.html, leaflet-map.html). */
+.gf-data-accordion { margin-top: 1rem; }
+.gf-data-accordion .accordion-button { font-size: 1rem; }
+.gf-data-accordion .accordion-body { overflow-x: auto; }
+
 /* bar-chart.html */
 .gf-chart-canvas {
     position: relative;

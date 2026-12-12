@@ -52,6 +52,13 @@
     var icons = {};
     Object.keys(data.icons || {}).forEach(function (name) {
       var icon = data.icons[name];
+      if (icon.html) {
+        // A Font Awesome icon in a round badge, for example "fa-solid fa-flag".
+        var glyph = el('i', '', icon.html);
+        glyph.setAttribute('aria-hidden', 'true');
+        icons[name] = L.divIcon({ html: glyph, className: 'gf-map-badge', iconSize: icon.size, iconAnchor: icon.anchor, popupAnchor: icon.popupAnchor });
+        return;
+      }
       icons[name] = L.icon({ iconUrl: icon.url, iconSize: icon.size, iconAnchor: icon.anchor, popupAnchor: icon.popupAnchor });
     });
 
@@ -66,33 +73,76 @@
     list(wrapper, data.markers || []);
   }
 
-  // The same places as text, for anyone who can't use the map or pick apart
-  // overlapping pins.
+  // The same places as a table, in a closed accordion under the map (the
+  // data accordion bar-chart.html also uses), for anyone who can't use the
+  // map or pick apart overlapping pins.
+  var listCount = 0;
   function list(wrapper, markers) {
     if (!markers.length) return;
-    var details = el('details', '', 'gf-map-list p-2');
-    details.appendChild(el('summary', 'List of places'));
-    var items = el('ul', '', 'mt-2 mb-0');
+    listCount += 1;
+    var id = 'gf-map-places-' + listCount;
+
+    var accordion = el('div', '', 'accordion gf-data-accordion');
+    var item = el('div', '', 'accordion-item');
+    var header = el('h3', '', 'accordion-header');
+    var button = el('button', 'List of places', 'accordion-button collapsed');
+    button.type = 'button';
+    button.setAttribute('data-bs-toggle', 'collapse');
+    button.setAttribute('data-bs-target', '#' + id);
+    button.setAttribute('aria-expanded', 'false');
+    button.setAttribute('aria-controls', id);
+    header.appendChild(button);
+    item.appendChild(header);
+
+    var collapse = el('div', '', 'accordion-collapse collapse');
+    collapse.id = id;
+    var body = el('div', '', 'accordion-body');
+    var table = el('table', '', 'table table-sm mb-0');
+    var head = el('thead');
+    var headRow = el('tr');
+    ['Place', 'Details', ''].forEach(function (text) {
+      var th = el('th', text);
+      th.scope = 'col';
+      headRow.appendChild(th);
+    });
+    head.appendChild(headRow);
+    table.appendChild(head);
+
+    var rows = el('tbody');
     markers.forEach(function (marker) {
-      var item = el('li', '', 'mb-2');
-      item.appendChild(marker.url ? link(marker.url, marker.title) : document.createTextNode(marker.title));
+      var row = el('tr');
+      var place = el('th');
+      place.scope = 'row';
+      place.className = 'fw-normal';
+      place.appendChild(marker.url ? link(marker.url, marker.title) : document.createTextNode(marker.title));
+      row.appendChild(place);
+
+      var details = el('td');
       [marker.meta, marker.text].forEach(function (line) {
-        if (line) item.appendChild(el('div', line));
+        if (line) details.appendChild(el('div', line));
       });
       if (marker.source) {
         var source = el('div', 'Source: ');
         source.appendChild(marker.sourceUrl ? link(marker.sourceUrl, marker.source) : document.createTextNode(marker.source));
-        item.appendChild(source);
+        details.appendChild(source);
       }
+      row.appendChild(details);
+
+      var directionsCell = el('td', '', 'text-nowrap');
       if (marker.directions) {
         var directions = link('https://www.google.com/maps/place/' + marker.lat + ',' + marker.lng, 'Directions');
         directions.setAttribute('aria-label', 'Directions to ' + marker.title);
-        item.appendChild(directions);
+        directionsCell.appendChild(directions);
       }
-      items.appendChild(item);
+      row.appendChild(directionsCell);
+      rows.appendChild(row);
     });
-    details.appendChild(items);
-    wrapper.appendChild(details);
+    table.appendChild(rows);
+    body.appendChild(table);
+    collapse.appendChild(body);
+    item.appendChild(collapse);
+    accordion.appendChild(item);
+    wrapper.appendChild(accordion);
   }
 
   // Default marker images sit beside the vendored Leaflet.
