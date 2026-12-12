@@ -54,8 +54,10 @@
       var icon = data.icons[name];
       if (icon.html) {
         // A Font Awesome icon in a round badge, for example "fa-solid fa-flag".
-        var glyph = el('i', '', icon.html);
-        glyph.setAttribute('aria-hidden', 'true');
+        // Leaflet copies an html string into every marker (one element would
+        // move from marker to marker), so build it from the class names alone.
+        var classes = String(icon.html).replace(/[^a-z0-9 -]/gi, '');
+        var glyph = '<i class="' + classes + '" aria-hidden="true"></i>';
         icons[name] = L.divIcon({ html: glyph, className: 'gf-map-badge', iconSize: icon.size, iconAnchor: icon.anchor, popupAnchor: icon.popupAnchor });
         return;
       }
