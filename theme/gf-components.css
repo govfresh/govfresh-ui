@@ -1569,6 +1569,12 @@ blockquote p, blockquote ul {
 /* Names and other row headers in a list's body are content, in the body
    font; only the header row stays in the label font. */
 .article-body .table tbody th { font-family: inherit; }
+/* article.html tabs (a person's Profile and Research, say): small, above
+   the title, as on Wikipedia. */
+.article-tabs {
+    margin-bottom: 1rem;
+    font-size: var(--site-small-font-size);
+}
 /* Maps and lists of places sit beside an infobox, not under it. */
 .article .gf-map,
 .article .accordion { display: flow-root; }
