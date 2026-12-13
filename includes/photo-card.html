@@ -5,7 +5,8 @@
   heading (title element, default h2), and an optional badge (its text),
   badge_class (Bootstrap badge color, default text-bg-secondary) and
   badge_title (hover text). An image with a full address (https://...) is
-  used as is.
+  used as is. Give the row the .photo-grid class for images with no
+  card frame, as in a gallery.
 {% endcomment %}
 {% assign heading = include.heading | default: "h2" %}
 <div class="col">

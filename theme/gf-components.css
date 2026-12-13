@@ -1588,6 +1588,22 @@ blockquote p, blockquote ul {
 .article-body .link-list ol {
     max-width: min(100%, 80ch);
 }
+/* An article with no breadcrumb above it gets the same room under the
+   menu that the breadcrumb would give. */
+.article-top { padding-top: 1.5rem; }
+/* A grid of photos (photo-card.html in a .photo-grid row): the images and
+   their captions, with no card frame around each. */
+.photo-grid .card { border: 0; background: none; box-shadow: none; }
+/* A card's own title stays small inside an article, not a section heading. */
+.article .card h2,
+.article .card h3 {
+    font-size: 1rem;
+    margin-top: 0;
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+.photo-grid .card-img-top { border-radius: var(--bs-border-radius); }
+.photo-grid .card-body { padding: 0.5rem 0 0; }
 /* An accordion's heading sits inside its box, without the article's
    heading margin. */
 .article .accordion-header { margin-top: 0; }

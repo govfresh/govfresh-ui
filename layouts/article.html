@@ -5,7 +5,8 @@
   for a facts box. A site layout can set `layout: article` in its front
   matter and output only its sections.
 
-  Page data: title; lead (the one-sentence summary, default description);
+  Page data: title; lead (the one-sentence summary, default description,
+  then metaDescription; hideLead: true leaves it out);
   crumb_label and crumb_href for the breadcrumb, or parent and label as
   post.html uses them; tabs (optional, each with label and url), for pages
   that come in parts, such as a person's profile and research pages. The
@@ -22,7 +23,7 @@
 {% endif %}
 <main id="main-content">
   {% capture body %}
-    <article class="article">
+    <article class="article{% unless page.crumb_label or page.parent %} article-top{% endunless %}">
       {% if page.tabs.size > 0 %}
         <nav aria-label="Page tabs">
           <ul class="nav nav-tabs article-tabs">
@@ -37,8 +38,8 @@
         </nav>
       {% endif %}
       <h1>{{ page.title }}</h1>
-      {% assign article_lead = page.lead | default: page.description %}
-      {% if article_lead %}<p class="lead">{{ article_lead }}</p>{% endif %}
+      {% assign article_lead = page.lead | default: page.description | default: page.metaDescription %}
+      {% if article_lead and page.hideLead != true %}<p class="lead">{{ article_lead }}</p>{% endif %}
       <div class="article-body">
         {{ content }}
       </div>

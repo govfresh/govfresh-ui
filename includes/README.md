@@ -64,7 +64,7 @@ A Wikipedia-style facts box, floated right of the article text on wide screens a
 {% include infobox.html image=page.avatar alt=page.title rows=rows %}
 ```
 
-Index pages list their links in a `<ul class="link-columns">` (as many 12rem columns as fit). A long list after an infobox, such as a table of people, starts below the box when its heading has `class="section-wide"`.
+Index pages list their links in a `<ul class="link-columns">` (as many 12rem columns as fit). A long list after an infobox, such as a table of people, starts below the box when its heading has `class="section-wide"`. A short table that should sit beside the box goes in a `<div class="table-responsive">`, which keeps to the space left of it.
 
 ## `photo-card.html` and `term-card.html`
 
