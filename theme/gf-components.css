@@ -1563,12 +1563,19 @@ blockquote p, blockquote ul {
     display: block;
     clear: both;
 }
+/* A section that needs the full width, such as a long table, starts below
+   the infobox instead of squeezing beside it. Put the class on its h2. */
+.article-body .section-wide { clear: both; }
+/* Names and other row headers in a list's body are content, in the body
+   font; only the header row stays in the label font. */
+.article-body .table tbody th { font-family: inherit; }
 /* Maps and lists of places sit beside an infobox, not under it. */
 .article .gf-map,
 .article .accordion { display: flow-root; }
-/* A table's row labels read as labels in the body font, at one width, so
-   every two-column table on a page lines up. */
-.article-body .table th[scope="row"] {
+/* A label-and-value table's row labels (a table with no header row) read
+   as labels in the body font, at one width, so every such table on a page
+   lines up. Lists with a header row keep their first column as plain links. */
+.article-body .table:not(:has(thead)) th[scope="row"] {
     width: 12rem;
     color: var(--bs-body-color);
     font-family: "Public Sans Bold", var(--bs-font-sans-serif);
@@ -1608,7 +1615,11 @@ blockquote p, blockquote ul {
     font-weight: normal;
 }
 .infobox td { padding-right: 0; }
-.article-body .infobox th[scope="row"] { width: 40%; }
+.article-body .infobox .table th[scope="row"] { width: 40%; }
+/* A map in an infobox: shorter, and with no "List of places" under it,
+   since the box's own rows give the place and its coordinates. */
+.infobox .gf-map-canvas { height: 14rem; }
+.infobox .gf-data-accordion { display: none; }
 .infobox tr:last-child th,
 .infobox tr:last-child td { border-bottom: 0; }
 
@@ -1617,9 +1628,8 @@ blockquote p, blockquote ul {
 .link-columns {
     list-style: none;
     padding-left: 0;
-    columns: 1;
+    /* As many 12rem columns as fit, so a list beside an infobox gets fewer. */
+    columns: 12rem;
     column-gap: 2rem;
 }
 .link-columns li { break-inside: avoid; margin-bottom: 0.25rem; }
-@media (min-width: 576px) { .link-columns { columns: 2; } }
-@media (min-width: 992px) { .link-columns { columns: 3; } }
