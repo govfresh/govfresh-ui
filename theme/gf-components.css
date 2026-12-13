@@ -1575,6 +1575,19 @@ blockquote p, blockquote ul {
     margin-bottom: 1rem;
     font-size: var(--site-small-font-size);
 }
+/* Adaptive line length: text runs the full width on phones and tablets,
+   and stops at about 80 characters on wide screens, where longer lines
+   are hard to read. Tables, maps, lists of links and the infobox keep the
+   full width. */
+.article .lead,
+.article-body > p,
+.article-body > ul:not(.link-columns),
+.article-body > ol,
+.article-body > blockquote,
+.article-body .link-list ul,
+.article-body .link-list ol {
+    max-width: min(100%, 80ch);
+}
 /* An accordion's heading sits inside its box, without the article's
    heading margin. */
 .article .accordion-header { margin-top: 0; }
@@ -1604,7 +1617,8 @@ blockquote p, blockquote ul {
 @media (min-width: 768px) {
     .infobox {
         float: right;
-        width: 20rem;
+        /* Grows with the screen, between 18rem and 24rem. */
+        width: clamp(18rem, 30%, 24rem);
         margin: 0 0 1.5rem 1.5rem;
     }
 }
@@ -1614,7 +1628,7 @@ blockquote p, blockquote ul {
     text-align: center;
     margin-bottom: 0.5rem;
 }
-.infobox-media { margin-bottom: 0.75rem; }
+.infobox-media { margin-bottom: 0.75rem; text-align: center; }
 .infobox-media img { width: 100%; height: auto; display: block; }
 .infobox .table { --bs-table-bg: transparent; }
 .infobox th {
