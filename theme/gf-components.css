@@ -1563,6 +1563,17 @@ blockquote p, blockquote ul {
     display: block;
     clear: both;
 }
+/* Maps and lists of places sit beside an infobox, not under it. */
+.article .gf-map,
+.article .accordion { display: flow-root; }
+/* A table's row labels read as labels in the body font, at one width, so
+   every two-column table on a page lines up. */
+.article-body .table th[scope="row"] {
+    width: 12rem;
+    color: var(--bs-body-color);
+    font-family: "Public Sans Bold", var(--bs-font-sans-serif);
+    font-weight: normal;
+}
 
 /* infobox.html — the facts box. Floats right of the article text on wide
    screens; full width at the top on phones. */
@@ -1597,6 +1608,7 @@ blockquote p, blockquote ul {
     font-weight: normal;
 }
 .infobox td { padding-right: 0; }
+.article-body .infobox th[scope="row"] { width: 40%; }
 .infobox tr:last-child th,
 .infobox tr:last-child td { border-bottom: 0; }
 
