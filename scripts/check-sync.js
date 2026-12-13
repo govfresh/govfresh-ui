@@ -42,6 +42,7 @@ const trackedFiles = [
   { sourcePath: 'js/share.js', consumerPath: 'assets/gf-ui/share.js' },
   { sourcePath: 'js/leaflet-map.js', consumerPath: 'assets/gf-ui/leaflet-map.js' },
   { sourcePath: 'js/bar-chart.js', consumerPath: 'assets/gf-ui/bar-chart.js' },
+  { sourcePath: 'js/site-search.js', consumerPath: 'assets/gf-ui/site-search.js' },
   // Third-party libraries, tracked only in consumers that have copied them.
   ...['leaflet/leaflet.js', 'leaflet/leaflet.js.map', 'leaflet/leaflet.css', 'leaflet/LICENSE',
     'leaflet/images/layers.png', 'leaflet/images/layers-2x.png', 'leaflet/images/marker-icon.png',

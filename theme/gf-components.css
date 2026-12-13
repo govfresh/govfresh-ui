@@ -1664,3 +1664,49 @@ blockquote p, blockquote ul {
     column-gap: 2rem;
 }
 .link-columns li { break-inside: avoid; margin-bottom: 0.25rem; }
+
+/* site-search.html — a search box with results as you type, and the
+   results page. Plain list rows, no cards. */
+.gf-search { display: block; margin-bottom: 1.5rem; }
+@media (min-width: 768px) {
+    .gf-search-box { max-width: 75%; }
+}
+.gf-search .form-label { font-family: "Public Sans Bold", var(--bs-font-sans-serif); }
+.gf-search-input { min-height: 44px; font-size: 1rem; }
+.gf-search-count {
+    font-size: 0.9375rem;
+    color: var(--bs-secondary-color);
+    margin: 1rem 0 0.5rem;
+}
+.gf-search-count .gf-search-total { color: var(--bs-body-color); }
+.gf-search-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+.gf-search-list > li {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--bs-border-color);
+}
+.gf-search-list > li:first-child { border-top: 1px solid var(--bs-border-color); }
+.gf-search-name { font-weight: normal; }
+.gf-search-what,
+.search-snippet {
+    display: block;
+    color: var(--bs-secondary-color);
+    font-size: 0.9rem;
+}
+.gf-search-more,
+.gf-search-show { margin-top: 0.75rem; }
+.gf-search-group { margin-bottom: 1.5rem; }
+/* Matched words: a tint of the link colour on the page, in the text's own
+   colour (not the browser's yellow). The dark tint is lighter so link
+   text on it keeps 4.5:1 contrast (light 4.8:1, dark 4.6:1). */
+mark.search-hit {
+    padding: 0;
+    color: inherit;
+    background: color-mix(in srgb, var(--bs-link-color) 20%, var(--bs-body-bg));
+}
+[data-bs-theme=dark] mark.search-hit {
+    background: color-mix(in srgb, var(--bs-link-color) 10%, var(--bs-body-bg));
+}
