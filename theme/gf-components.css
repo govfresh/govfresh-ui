@@ -1671,7 +1671,6 @@ blockquote p, blockquote ul {
 @media (min-width: 768px) {
     .gf-search-box { max-width: 75%; }
 }
-.gf-search .form-label { font-family: "Public Sans Bold", var(--bs-font-sans-serif); }
 .gf-search-input { min-height: 44px; font-size: 1rem; }
 .gf-search-count {
     font-size: 0.9375rem;
