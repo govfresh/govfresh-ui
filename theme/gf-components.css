@@ -1575,6 +1575,9 @@ blockquote p, blockquote ul {
     margin-bottom: 1rem;
     font-size: var(--site-small-font-size);
 }
+/* An accordion's heading sits inside its box, without the article's
+   heading margin. */
+.article .accordion-header { margin-top: 0; }
 /* Maps and lists of places sit beside an infobox, not under it. */
 .article .gf-map,
 .article .accordion { display: flow-root; }
