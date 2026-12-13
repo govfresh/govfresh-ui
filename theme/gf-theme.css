@@ -216,6 +216,13 @@ hr {
 .form-check-input {
     border-color: var(--gf-field-border);
 }
+/* Bootstrap's pale blue focus border is 2:1 on white: use the link
+   colour (light 6.5:1, dark 5.6:1) with the focus ring. */
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+    border-color: var(--bs-primary);
+}
 
 /* Light mode (default) */
 
