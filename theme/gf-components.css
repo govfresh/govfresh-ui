@@ -1696,8 +1696,7 @@ blockquote p, blockquote ul {
     color: var(--bs-secondary-color);
     font-size: 0.9rem;
 }
-.gf-search-more,
-.gf-search-show { margin-top: 0.75rem; }
+.gf-search-more { margin-top: 0.75rem; }
 .gf-search-group { margin-bottom: 1.5rem; }
 /* Matched words: a tint of the link colour on the page, in the text's own
    colour (not the browser's yellow). The dark tint is lighter so link

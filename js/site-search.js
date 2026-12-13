@@ -175,6 +175,13 @@
     var typing = null;
     var speaking = null;
     var index = null;
+    // The results page can show one kind in full: ?q=smith&kind=person.
+    var only = mode === 'page' ? new URLSearchParams(window.location.search).get('kind') : null;
+
+    function resultsUrl(text, kind) {
+      return root.dataset.results + '?q=' + encodeURIComponent(text) +
+        (kind ? '&kind=' + encodeURIComponent(kind) : '');
+    }
 
     function say(text) {
       clearTimeout(speaking);
@@ -195,11 +202,10 @@
     function failed() {
       results.textContent = '';
       showCount(['Search could not load.']);
-      var retry = document.createElement('button');
-      retry.type = 'button';
-      retry.className = 'btn btn-outline-secondary btn-sm ms-2';
+      var retry = document.createElement('a');
+      retry.href = mode === 'page' ? window.location.href : resultsUrl(input.value.trim());
+      retry.className = 'ms-2';
       retry.textContent = 'Try again';
-      retry.addEventListener('click', function () { update(true); });
       count.appendChild(retry);
       say('Search could not load.');
     }
@@ -221,19 +227,29 @@
         var more = document.createElement('p');
         more.className = 'gf-search-more';
         var link = document.createElement('a');
-        link.href = root.dataset.results + '?q=' + encodeURIComponent(input.value.trim());
+        link.href = resultsUrl(input.value.trim());
         link.textContent = 'All ' + plural(hits.length);
         more.appendChild(link);
         results.appendChild(more);
       }
     }
 
-    function drawPage(found) {
+    function drawPage(found, kinds) {
+      var text = input.value.trim();
       var groups = {};
       found.hits.forEach(function (hit) { (groups[hit.item.e.k] = groups[hit.item.e.k] || []).push(hit); });
-      index.kinds.forEach(function (kind) {
+      if (kinds.length === 1) {
+        var back = document.createElement('p');
+        var all = document.createElement('a');
+        all.href = resultsUrl(text);
+        all.textContent = 'All results for “' + text + '”';
+        back.appendChild(all);
+        results.appendChild(back);
+      }
+      kinds.forEach(function (kind) {
         var list = groups[kind.id];
         if (!list) return;
+        var limit = kinds.length === 1 ? list.length : GROUP_LIMIT;
         var section = document.createElement('section');
         section.className = 'gf-search-group';
         var h2 = document.createElement('h2');
@@ -241,24 +257,16 @@
         section.appendChild(h2);
         var ol = document.createElement('ol');
         ol.className = 'gf-search-list gf-search-list-page';
-        list.slice(0, GROUP_LIMIT).forEach(function (hit) { ol.appendChild(resultItem(hit, found.terms, base, true)); });
+        list.slice(0, limit).forEach(function (hit) { ol.appendChild(resultItem(hit, found.terms, base, true)); });
         section.appendChild(ol);
-        if (list.length > GROUP_LIMIT) {
-          var button = document.createElement('button');
-          button.type = 'button';
-          button.className = 'btn btn-outline-secondary btn-sm gf-search-show';
-          button.textContent = 'Show all ' + list.length.toLocaleString();
-          button.addEventListener('click', function () {
-            var first = null;
-            list.slice(GROUP_LIMIT).forEach(function (hit) {
-              var li = resultItem(hit, found.terms, base, true);
-              if (!first) first = li;
-              ol.appendChild(li);
-            });
-            button.remove();
-            if (first) first.querySelector('a').focus();
-          });
-          section.appendChild(button);
+        if (list.length > limit) {
+          var more = document.createElement('p');
+          more.className = 'gf-search-more';
+          var link = document.createElement('a');
+          link.href = resultsUrl(text, kind.id);
+          link.textContent = 'Show all ' + list.length.toLocaleString() + ' in ' + kind.name;
+          more.appendChild(link);
+          section.appendChild(more);
         }
         results.appendChild(section);
       });
@@ -271,6 +279,15 @@
       if (!text) { clear(); return; }
       var found = search(index, text);
       var matching = 'matching “' + text + '”';
+      var kinds = index.kinds;
+      if (mode === 'page' && only) {
+        var one = index.kinds.filter(function (k) { return k.id === only; });
+        if (one.length) {
+          kinds = one;
+          found.hits = found.hits.filter(function (hit) { return hit.item.e.k === only; });
+          matching += ' / ' + one[0].name;
+        }
+      }
       if (!found.hits.length) {
         showCount(['0 results', matching]);
         if (empty) empty.hidden = false;
@@ -279,7 +296,7 @@
       }
       if (mode === 'page') {
         showCount([plural(found.hits.length), matching]);
-        drawPage(found);
+        drawPage(found, kinds);
       } else {
         drawBox(found);
         showCount(found.hits.length > BOX_LIMIT
