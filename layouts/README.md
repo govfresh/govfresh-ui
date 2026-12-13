@@ -4,6 +4,12 @@ Jekyll `_layouts`-compatible full-page templates, vendored (copied) into each co
 
 Unlike `includes/`, these are complete pages: front matter, `header.html`/`nav.html` through `footer.html`, no fragment left for the consumer to assemble around them.
 
+## `article.html`
+
+The standard content page, in the style of a Wikipedia article: breadcrumb, `h1`, one plain lead sentence, then the content beside the "On this page" list. Inside it every `h2` has the same size and a rule under it, whatever the page type. Put `infobox.html` first in the content for a facts box.
+
+Page data: `title`; `lead` (falls back to `description`); `crumb_label` + `crumb_href`, or `parent` + `label` as in `post.html`. A site layout can set `layout: article` in its own front matter and output only its sections, so data pages built by a plugin get the same page.
+
 ## `people.html`
 
 Renders a real public `/people/<name>` profile page — sidebar (photo, position/org, social icons, optional role badge), body (full bio). See `../includes/README.md`'s "`_people` is required on every consumer" section for the collection/defaults setup every consumer needs before this layout will render anything.
@@ -41,4 +47,4 @@ permalink: /site-index/
 
 ## `post.html`
 
-The one layout for long-form posts — lukefretwell's notes and govfresh's thoughts both use it (set `layout: "post"` in the collection defaults; no per-collection copies). Hero (title, description, image, byline, date, updated, read time) sits in the content column so the "On this page" sidebar starts level with the h1. Breadcrumb comes from `page.parent` + `page.label` (falling back to `page.folder`). Requires a site-owned `post-after.html` include (more-notes on lukefretwell, previews on govfresh; may be empty). Extras like contributors, share, bio and topics render only when the page has the data.
+The one layout for long-form posts — lukefretwell's notes and govfresh's thoughts both use it (set `layout: "post"` in the collection defaults; no per-collection copies). Hero (title, description, image, byline, date, updated, read time) sits in the content column so the "On this page" sidebar starts level with the h1. Breadcrumb comes from `page.parent` + `page.label` (falling back to `page.folder`). Requires a site-owned `post-after.html` include (more-notes on lukefretwell, previews on govfresh; may be empty). Extras like contributors, bio and topics render only when the page has the data. Posts have no share links; `share.html` stays available for a site that wants it.

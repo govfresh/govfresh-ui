@@ -18,6 +18,7 @@ js/share.js                          -> assets/gf-ui/share.js          (needed b
 js/leaflet-map.js                    -> assets/gf-ui/leaflet-map.js    (only if the site has a map)
 vendor/leaflet/                      -> assets/gf-ui/leaflet/          (only if the site has a map)
 js/bar-chart.js                      -> assets/gf-ui/bar-chart.js      (only if the site has a chart)
+js/site-search.js                    -> assets/gf-ui/site-search.js    (only if the site has search)
 vendor/chartjs/                      -> assets/gf-ui/chartjs/          (only if the site has a chart)
 js/analytics.js                      -> js/analytics.js (NOT assets/gf-ui/ — see below)
 favicon/site.webmanifest             -> assets/img/favicon/site.webmanifest (NOT assets/gf-ui/ — see below)

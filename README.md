@@ -146,6 +146,20 @@ What a brand-new consumer needs, now that the sections above cover most per-site
 - **`assets/img/favicon/`**: `favicon.svg` (this site's own square icon mark), `favicon.ico`, `apple-icon-180x180.png`, `android-icon-192x192.png` — `site.webmanifest` needs no authoring at all, it's vendored and self-populates from `_config.yml`/`site.json`.
 - **`_includes/brand-mark.html`** (this site's own inline navbar SVG — see "`#logo`" below) and a real `_people/<you>.md` entry (required even for a single-author site — see `includes/README.md`).
 
+## Accessibility: WCAG 2.2 AA
+
+Every shared include, layout, style and script must meet [WCAG 2.2](https://www.w3.org/TR/WCAG22/) level AA, in light and dark themes. Check before merging:
+
+- **Automated scan.** Run [axe-core](https://github.com/dequelabs/axe-core) with the tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` and `wcag22aa` on every state the change touches (empty, filled, error, no results), in light and dark. Zero violations.
+- **Keyboard.** Everything works with the keyboard alone, in a sensible order, with no trap (2.1.1, 2.1.2, 2.4.3). Focus is always visible (2.4.7) and never hidden under a sticky header (2.4.11): give focusable things `scroll-margin`.
+- **Targets.** Links and controls are at least 24 by 24 CSS pixels, or have that much space around them (2.5.8). Form inputs use 44px.
+- **Contrast.** Text 4.5:1, large text and UI parts 3:1 (1.4.3, 1.4.11), including tints such as highlights.
+- **Form fields.** Field borders use `--gf-field-border` (set in `theme/gf-theme.css`), not the faint `--bs-border-color`, so a field's edge has 3:1 contrast. A search or single-field form gets a visible submit button.
+- **Reflow and spacing.** No sideways scroll at 320 CSS pixels or 200% zoom, and nothing clipped with WCAG text spacing applied (1.4.4, 1.4.10, 1.4.12).
+- **High contrast.** Anything shown only by a background colour uses system colours under `@media (forced-colors: active)`.
+- **Names and messages.** Every field has a visible label (3.3.2). Changes that don't move focus, like a result count, are announced in a `role="status"` region (4.1.3). Headings and landmarks describe the page (1.3.1, 2.4.6).
+- **Browser tests.** Add the checks to the component's `tests/` page, as `tests/site-search/test.py` does.
+
 ## Content conventions
 
 Accumulated authoring rules for anyone (human or agent) writing markup against this theme — not enforced by a linter, so they only hold if whoever's editing a consumer's templates knows to follow them:
@@ -153,7 +167,7 @@ Accumulated authoring rules for anyone (human or agent) writing markup against t
 - **No `text-uppercase` eyebrow/caption labels.** Full caps reads as shouting and turns an ordinary word ("sections", "schemas") into something a reader has to re-parse as "not really a word". Use the `.gf-eyebrow` class (`theme/gf-components.css`) instead, and keep the label text itself in sentence case.
 - **Badges are regular weight, not bold** (`.badge` sets `font-weight: 400` in `theme/gf-components.css`). A status tag is a label, not emphasis — don't reintroduce bold with an inline style or a wrapping `<strong>`.
 - **Don't use `<strong>` unless the content genuinely needs emphasis and that's actually been asked for.** It's not a default way to make a name or title stand out — links, headings, and table structure already carry that weight. Reach for it only when someone explicitly wants a word or phrase emphasized.
-- **Don't make a heading (`h1`–`h6`) or a table header cell (`th`) a link, except a card title.** A clickable page or section heading, or column header, reads as ambiguous — is it a label or a control? Link the body text/data cell instead. A card title is the exception: it names the thing the card opens, so link it with `.card-link`, which stretches the link over the whole card (as `card-grid.html`, `photo-card.html` and `term-card.html` do). A card with no title link can use `.card .body-link::after` on one visible link elsewhere in it.
+- **Don't make a heading (`h1`–`h6`) or a table header cell (`th`) a link, except a card title.** A clickable page or section heading, or column header, reads as ambiguous — is it a label or a control? Link the body text/data cell instead. A card title is the exception: it names the thing the card opens, so link it with `.card-link`, which stretches the link over the whole card (as `card-grid.html` and `photo-card.html` do). A card with no title link can use `.card .body-link::after` on one visible link elsewhere in it.
 - **Button/link labels are noun phrases, not verb phrases.** "Specification", not "Read the specification"; "Core profile", not "or see the core profile". The control itself (a `<button>`/`<a class="btn">`, or its position as a link) already signals that clicking does something — restating the action in the label is redundant, and inconsistent verb choices ("Read"/"See"/"View"/"Go to") across a page read as sloppier than they are. Says what you'll get, not what to do to get it.
 
 ## Development notes

@@ -52,13 +52,31 @@ One timeline entry. Params: `title`, `url`, `date` (already formatted), `icon`. 
 </ul>
 ```
 
-## `photo-card.html` and `term-card.html`
+## `infobox.html` and `infobox-row.html`
 
-Card columns for a gallery and a glossary. Both take explicit params, so a site maps its own field names to them. `photo-card.html`: `image`, `url`, `title`, `alt`, `width`, `height`, `caption`, `heading`. `term-card.html`: `title`, `url`, `description`, `icon`, `heading`.
+A Wikipedia-style facts box, floated right of the article text on wide screens and full width on phones. Params: `title`, `image` (site path or full https address), `alt`, `href` (where the image links), `caption`, `media` (HTML in place of the image, such as a map) and `rows`. Build `rows` by capturing `infobox-row.html` calls (`label`, `value`); a row with an empty value is left out:
+
+```liquid
+{% capture rows %}
+  {% include infobox-row.html label="Born" value=born_html %}
+  {% include infobox-row.html label="Unit" value=unit_link %}
+{% endcapture %}
+{% include infobox.html image=page.avatar alt=page.title rows=rows %}
+```
+
+Index pages list their links in a `<ul class="link-columns">` (as many 12rem columns as fit). A long list after an infobox, such as a table of people, starts below the box when its heading has `class="section-wide"`. A short table that should sit beside the box goes in a `<div class="table-responsive">`, which keeps to the space left of it.
+
+## `photo-card.html`
+
+A card column for a gallery. It takes explicit params, so a site maps its own field names to them: `image` (site path or full https address), `url`, `title`, `alt`, `width`, `height`, `caption`, `heading`, and an optional `badge`, `badge_class`, `badge_title`.
 
 ## `leaflet-map.html`
 
 A map with markers and popups. Param: `data`, a JSON string built by the site (shape documented at the top of the file). Below the map it adds a "List of places" toggle with the same content as the pins. No inline script: the data sits in an `application/json` block and `js/leaflet-map.js` reads it. A site with a map also copies `vendor/leaflet/` (see `SYNCING.md`) and allows `https:` images in its CSP for the OpenStreetMap tiles.
+
+## `site-search.html`
+
+A search box that shows results as you type, and a results page. `mode="box"` (the default, for a home page) lists the best 8 under the box and links to all of them; Enter or the Search button opens the results page. `mode="page"` (for the results page) shows every result for `?q=` in groups by kind, 10 to a group, then a "Show all" link to that kind in full (`?q=smith&kind=person`). Results have links only, no buttons; a failed load offers a "Try again" link. Other params: `index` (default `/search-index.json`), `results` (default `/search/`), `label`, `id`, and `empty` (HTML for no results and no JavaScript). The site builds the index, `{ kinds: [{ id, name }], entries: [{ k, n, h, a, w, d }] }`, and copies `js/site-search.js` to `assets/gf-ui/`. Matching, keyboard and text-only drawing are described at the top of `js/site-search.js`. A working example is `tests/site-search/`.
 
 ## `bar-chart.html`
 

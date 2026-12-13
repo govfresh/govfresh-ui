@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search box test</title>
+<script src="/js/theme.js"></script>
+<link rel="stylesheet" href="/vendor/bootstrap.min.css">
+<link rel="stylesheet" href="/theme/gf-theme.css">
+<link rel="stylesheet" href="/theme/gf-components.css">
+</head>
+<body>
+<main class="container py-4">
+<!-- Test page for includes/site-search.html. Serve govfresh-ui's root
+     (python3 -m http.server 8095) and open /tests/site-search/. The
+     markup below is what the include draws with mode="box". -->
+<h1>Search box test</h1>
+<p><a href="index.html">Box</a> · <a href="results.html?q=smith">Results page</a> · Try: stem, jose, buncom, smith, phil stern, img, xyz</p>
+<search class="gf-search gf-search-box" data-gf-search data-mode="box" data-index="/tests/site-search/index.json" data-base="" data-results="/tests/site-search/results.html">
+  <form action="/tests/site-search/results.html" method="get">
+    <label for="site-search-input" class="form-label">Search</label>
+    <input type="search" class="form-control gf-search-input" id="site-search-input" name="q" autocomplete="off" enterkeyhint="search" spellcheck="false" aria-describedby="site-search-count">
+  </form>
+  <p class="gf-search-count" id="site-search-count" hidden></p>
+  <p class="visually-hidden" role="status" aria-live="polite" aria-atomic="true" data-gf-search-status></p>
+  <div class="gf-search-results" data-gf-search-results></div>
+  <div class="gf-search-empty" data-gf-search-empty hidden><p>Browse <a href="#about">all pages</a> instead.</p></div>
+</search>
+<script src="/js/site-search.js" defer></script>
+</main>
+</body>
+</html>

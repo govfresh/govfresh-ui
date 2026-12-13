@@ -1,0 +1,150 @@
+{
+ "schemaVersion": "1.0.0",
+ "app": "Search test",
+ "base": "",
+ "kinds": [
+  {
+   "id": "person",
+   "name": "People"
+  },
+  {
+   "id": "place",
+   "name": "Places"
+  },
+  {
+   "id": "page",
+   "name": "Pages"
+  }
+ ],
+ "entries": [
+  {
+   "k": "person",
+   "n": "Phillip A. Sternberg",
+   "h": "/tests/site-search/#sternberg",
+   "a": [
+    "Stemberg",
+    "Stemburg"
+   ],
+   "w": "Captain, Company B, 1st Alabama Cavalry Regiment, died 1863"
+  },
+  {
+   "k": "person",
+   "n": "José Martí",
+   "h": "/tests/site-search/#marti",
+   "w": "Accented name: type jose or marti"
+  },
+  {
+   "k": "person",
+   "n": "<img src=x onerror=alert(1)> Test",
+   "h": "/tests/site-search/#html",
+   "w": "Shows as text, never as an image"
+  },
+  {
+   "k": "person",
+   "n": "John Smith 1",
+   "h": "/tests/site-search/#smith-1",
+   "w": "Private, Company A"
+  },
+  {
+   "k": "person",
+   "n": "John Smith 2",
+   "h": "/tests/site-search/#smith-2",
+   "w": "Private, Company B"
+  },
+  {
+   "k": "person",
+   "n": "John Smith 3",
+   "h": "/tests/site-search/#smith-3",
+   "w": "Private, Company C"
+  },
+  {
+   "k": "person",
+   "n": "John Smith 4",
+   "h": "/tests/site-search/#smith-4",
+   "w": "Private, Company D"
+  },
+  {
+   "k": "person",
+   "n": "John Smith 5",
+   "h": "/tests/site-search/#smith-5",
+   "w": "Private, Company E"
+  },
+  {
+   "k": "person",
+   "n": "John Smith 6",
+   "h": "/tests/site-search/#smith-6",
+   "w": "Private, Company F"
+  },
+  {
+   "k": "person",
+   "n": "John Smith 7",
+   "h": "/tests/site-search/#smith-7",
+   "w": "Private, Company G"
+  },
+  {
+   "k": "person",
+   "n": "John Smith 8",
+   "h": "/tests/site-search/#smith-8",
+   "w": "Private, Company H"
+  },
+  {
+   "k": "person",
+   "n": "John Smith 9",
+   "h": "/tests/site-search/#smith-9",
+   "w": "Private, Company I"
+  },
+  {
+   "k": "person",
+   "n": "John Smith 10",
+   "h": "/tests/site-search/#smith-10",
+   "w": "Private, Company J"
+  },
+  {
+   "k": "person",
+   "n": "John Smith 11",
+   "h": "/tests/site-search/#smith-11",
+   "w": "Private, Company K"
+  },
+  {
+   "k": "person",
+   "n": "John Smith 12",
+   "h": "/tests/site-search/#smith-12",
+   "w": "Private, Company L"
+  },
+  {
+   "k": "person",
+   "n": "John Smith 13",
+   "h": "/tests/site-search/#smith-13",
+   "w": "Private, Company M"
+  },
+  {
+   "k": "person",
+   "n": "John Smith 14",
+   "h": "/tests/site-search/#smith-14",
+   "w": "Private, Company N"
+  },
+  {
+   "k": "place",
+   "n": "Buncombe County, North Carolina",
+   "h": "/tests/site-search/#buncombe",
+   "a": [
+    "Buncom",
+    "Buncum"
+   ],
+   "w": "County"
+  },
+  {
+   "k": "place",
+   "n": "Smithville, Tennessee",
+   "h": "/tests/site-search/#smithville",
+   "w": "Place"
+  },
+  {
+   "k": "page",
+   "n": "About",
+   "h": "/tests/site-search/#about",
+   "w": "Page",
+   "d": "This test page shows the shared site search from govfresh-ui. It lists people, places and pages, and marks the words that match, such as Sternberg or Smith, inside a longer line of text so the snippet has something to cut."
+  }
+ ]
+}
