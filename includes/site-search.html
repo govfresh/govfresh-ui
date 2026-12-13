@@ -27,8 +27,9 @@
   headings.
 
   Keyboard: Down moves from the box to the results and through them, Up
-  moves back, Escape clears the box. Enter in the box opens the results
-  page. A screen reader hears the count after a pause in typing.
+  moves back, Escape clears the box. Enter in the box, or the Search
+  button, opens the results page (on the results page, it searches in
+  place). A screen reader hears the count after a pause in typing.
 
   Without JavaScript the box still opens the results page, which says
   that search needs JavaScript.
@@ -41,9 +42,12 @@
 <search class="gf-search gf-search-{{ search_mode }}" data-gf-search data-mode="{{ search_mode }}" data-index="{{ site.baseurl }}{{ search_index }}" data-base="{{ site.baseurl }}" data-results="{{ site.baseurl }}{{ search_results }}">
   <form action="{{ site.baseurl }}{{ search_results }}" method="get">
     <label for="{{ search_id }}-input" class="form-label">{{ search_label }}</label>
-    <input type="search" class="form-control gf-search-input" id="{{ search_id }}-input" name="q" autocomplete="off" enterkeyhint="search" spellcheck="false" aria-describedby="{{ search_id }}-hint {{ search_id }}-count">
+    <div class="input-group gf-search-field">
+      <input type="search" class="form-control gf-search-input" id="{{ search_id }}-input" name="q" autocomplete="off" enterkeyhint="search" spellcheck="false" aria-describedby="{{ search_id }}-hint {{ search_id }}-count">
+      <button type="submit" class="btn btn-primary gf-search-go">Search</button>
+    </div>
   </form>
-  <p class="visually-hidden" id="{{ search_id }}-hint">Results show below as you type. Press Down to move to them{% if search_mode == "box" %}, or Enter to see all results{% endif %}.</p>
+  <p class="visually-hidden" id="{{ search_id }}-hint">Results show below as you type. Press Down to move to them{% if search_mode == "box" %}, or Enter or the Search button to see all results{% endif %}.</p>
   <p class="gf-search-count" id="{{ search_id }}-count" hidden></p>
   <p class="visually-hidden" role="status" aria-live="polite" aria-atomic="true" data-gf-search-status></p>
   <div class="gf-search-results" data-gf-search-results></div>

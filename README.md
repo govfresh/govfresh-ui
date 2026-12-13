@@ -154,6 +154,7 @@ Every shared include, layout, style and script must meet [WCAG 2.2](https://www.
 - **Keyboard.** Everything works with the keyboard alone, in a sensible order, with no trap (2.1.1, 2.1.2, 2.4.3). Focus is always visible (2.4.7) and never hidden under a sticky header (2.4.11): give focusable things `scroll-margin`.
 - **Targets.** Links and controls are at least 24 by 24 CSS pixels, or have that much space around them (2.5.8). Form inputs use 44px.
 - **Contrast.** Text 4.5:1, large text and UI parts 3:1 (1.4.3, 1.4.11), including tints such as highlights.
+- **Form fields.** Field borders use `--gf-field-border` (set in `theme/gf-theme.css`), not the faint `--bs-border-color`, so a field's edge has 3:1 contrast. A search or single-field form gets a visible submit button.
 - **Reflow and spacing.** No sideways scroll at 320 CSS pixels or 200% zoom, and nothing clipped with WCAG text spacing applied (1.4.4, 1.4.10, 1.4.12).
 - **High contrast.** Anything shown only by a background colour uses system colours under `@media (forced-colors: active)`.
 - **Names and messages.** Every field has a visible label (3.3.2). Changes that don't move focus, like a result count, are announced in a `role="status"` region (4.1.3). Headings and landmarks describe the page (1.3.1, 2.4.6).

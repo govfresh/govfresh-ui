@@ -1672,6 +1672,7 @@ blockquote p, blockquote ul {
     .gf-search-box { max-width: 75%; }
 }
 .gf-search-input { min-height: 44px; font-size: 1rem; }
+.gf-search-go { min-height: 44px; }
 .gf-search-count {
     font-size: 0.9375rem;
     color: var(--bs-secondary-color);

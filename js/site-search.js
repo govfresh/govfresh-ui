@@ -365,6 +365,7 @@
         update(true);
       } else if (!input.value.trim()) {
         event.preventDefault();
+        input.focus();
       }
     });
 
