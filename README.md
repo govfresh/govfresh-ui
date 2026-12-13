@@ -146,6 +146,19 @@ What a brand-new consumer needs, now that the sections above cover most per-site
 - **`assets/img/favicon/`**: `favicon.svg` (this site's own square icon mark), `favicon.ico`, `apple-icon-180x180.png`, `android-icon-192x192.png` — `site.webmanifest` needs no authoring at all, it's vendored and self-populates from `_config.yml`/`site.json`.
 - **`_includes/brand-mark.html`** (this site's own inline navbar SVG — see "`#logo`" below) and a real `_people/<you>.md` entry (required even for a single-author site — see `includes/README.md`).
 
+## Accessibility: WCAG 2.2 AA
+
+Every shared include, layout, style and script must meet [WCAG 2.2](https://www.w3.org/TR/WCAG22/) level AA, in light and dark themes. Check before merging:
+
+- **Automated scan.** Run [axe-core](https://github.com/dequelabs/axe-core) with the tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` and `wcag22aa` on every state the change touches (empty, filled, error, no results), in light and dark. Zero violations.
+- **Keyboard.** Everything works with the keyboard alone, in a sensible order, with no trap (2.1.1, 2.1.2, 2.4.3). Focus is always visible (2.4.7) and never hidden under a sticky header (2.4.11): give focusable things `scroll-margin`.
+- **Targets.** Links and controls are at least 24 by 24 CSS pixels, or have that much space around them (2.5.8). Form inputs use 44px.
+- **Contrast.** Text 4.5:1, large text and UI parts 3:1 (1.4.3, 1.4.11), including tints such as highlights.
+- **Reflow and spacing.** No sideways scroll at 320 CSS pixels or 200% zoom, and nothing clipped with WCAG text spacing applied (1.4.4, 1.4.10, 1.4.12).
+- **High contrast.** Anything shown only by a background colour uses system colours under `@media (forced-colors: active)`.
+- **Names and messages.** Every field has a visible label (3.3.2). Changes that don't move focus, like a result count, are announced in a `role="status"` region (4.1.3). Headings and landmarks describe the page (1.3.1, 2.4.6).
+- **Browser tests.** Add the checks to the component's `tests/` page, as `tests/site-search/test.py` does.
+
 ## Content conventions
 
 Accumulated authoring rules for anyone (human or agent) writing markup against this theme — not enforced by a linter, so they only hold if whoever's editing a consumer's templates knows to follow them:

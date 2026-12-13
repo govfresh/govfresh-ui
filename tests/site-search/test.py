@@ -46,6 +46,10 @@ with sync_playwright() as p:
     check("count line", pg.locator(".gf-search-count").inner_text().startswith("Best 8 of 16 results"), pg.locator(".gf-search-count").inner_text())
     pg.wait_for_timeout(800)
     check("screen reader hears count", pg.locator("[data-gf-search-status]").inner_text() == "16 results", pg.locator("[data-gf-search-status]").inner_text())
+    sizes = pg.evaluate("[...document.querySelectorAll('.gf-search-results a')].map(a => a.getBoundingClientRect().height)")
+    check("every result link at least 24px tall (WCAG 2.5.8)", sizes and min(sizes) >= 24, sizes)
+    hint = pg.evaluate("document.getElementById('site-search-input').getAttribute('aria-describedby').split(' ').every(id => document.getElementById(id))")
+    check("box is described by its hint and count", hint)
     pg.screenshot(path=OUT + "/box-light.png")
     # keyboard
     box.focus(); pg.keyboard.press("ArrowDown")
