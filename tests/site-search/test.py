@@ -39,6 +39,8 @@ with sync_playwright() as p:
     typed("img")
     n = names()
     check("HTML in a name shows as text", any("<img" in x for x in n) and pg.locator(".gf-search-results img").count() == 0, n)
+    box.fill(""); box.type("electoralsys", delay=20); pg.wait_for_timeout(400)
+    n = names(); check("hidden text (t) matches but isn't shown", n[:1] == ["Elections profile"] and "How votes" not in pg.locator(".gf-search-results").inner_text(), n)
     typed("smith")
     n = names(); more = pg.locator(".gf-search-more a")
     check("box shows best 8", len(n) == 8, len(n))

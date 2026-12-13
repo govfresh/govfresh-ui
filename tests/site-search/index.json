@@ -145,6 +145,13 @@
    "h": "/tests/site-search/#about",
    "w": "Page",
    "d": "This test page shows the shared site search from govfresh-ui. It lists people, places and pages, and marks the words that match, such as Sternberg or Smith, inside a longer line of text so the snippet has something to cut."
+  },
+  {
+   "k": "page",
+   "n": "Elections profile",
+   "h": "/tests/site-search/#elections",
+   "d": "Shared fields for elections.",
+   "t": "electoralSystem How votes become seats"
   }
  ]
 }
