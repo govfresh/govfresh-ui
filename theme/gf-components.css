@@ -1689,6 +1689,8 @@ blockquote p, blockquote ul {
     border-bottom: 1px solid var(--bs-border-color);
 }
 .gf-search-list > li:first-child { border-top: 1px solid var(--bs-border-color); }
+/* A group's heading already has a rule under it. */
+.gf-search-group h2 + .gf-search-list > li:first-child { border-top: 0; }
 .gf-search-name { font-weight: normal; }
 .gf-search-what,
 .search-snippet {
