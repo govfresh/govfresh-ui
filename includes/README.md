@@ -52,6 +52,20 @@ One timeline entry. Params: `title`, `url`, `date` (already formatted), `icon`. 
 </ul>
 ```
 
+## `infobox.html` and `infobox-row.html`
+
+A Wikipedia-style facts box, floated right of the article text on wide screens and full width on phones. Params: `title`, `image` (site path or full https address), `alt`, `caption`, `media` (HTML in place of the image, such as a map) and `rows`. Build `rows` by capturing `infobox-row.html` calls (`label`, `value`); a row with an empty value is left out:
+
+```liquid
+{% capture rows %}
+  {% include infobox-row.html label="Born" value=born_html %}
+  {% include infobox-row.html label="Unit" value=unit_link %}
+{% endcapture %}
+{% include infobox.html image=page.avatar alt=page.title rows=rows %}
+```
+
+Index pages list their links in a `<ul class="link-columns">` (one to three columns by screen width).
+
 ## `photo-card.html` and `term-card.html`
 
 Card columns for a gallery and a glossary. Both take explicit params, so a site maps its own field names to them. `photo-card.html`: `image` (site path or full https address), `url`, `title`, `alt`, `width`, `height`, `caption`, `heading`, and an optional `badge`, `badge_class`, `badge_title`. `term-card.html`: `title`, `url`, `description`, `icon`, `heading`.
