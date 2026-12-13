@@ -54,7 +54,7 @@ One timeline entry. Params: `title`, `url`, `date` (already formatted), `icon`. 
 
 ## `infobox.html` and `infobox-row.html`
 
-A Wikipedia-style facts box, floated right of the article text on wide screens and full width on phones. Params: `title`, `image` (site path or full https address), `alt`, `caption`, `media` (HTML in place of the image, such as a map) and `rows`. Build `rows` by capturing `infobox-row.html` calls (`label`, `value`); a row with an empty value is left out:
+A Wikipedia-style facts box, floated right of the article text on wide screens and full width on phones. Params: `title`, `image` (site path or full https address), `alt`, `href` (where the image links), `caption`, `media` (HTML in place of the image, such as a map) and `rows`. Build `rows` by capturing `infobox-row.html` calls (`label`, `value`); a row with an empty value is left out:
 
 ```liquid
 {% capture rows %}
