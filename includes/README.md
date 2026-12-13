@@ -66,9 +66,9 @@ A Wikipedia-style facts box, floated right of the article text on wide screens a
 
 Index pages list their links in a `<ul class="link-columns">` (as many 12rem columns as fit). A long list after an infobox, such as a table of people, starts below the box when its heading has `class="section-wide"`. A short table that should sit beside the box goes in a `<div class="table-responsive">`, which keeps to the space left of it.
 
-## `photo-card.html` and `term-card.html`
+## `photo-card.html`
 
-Card columns for a gallery and a glossary. Both take explicit params, so a site maps its own field names to them. `photo-card.html`: `image` (site path or full https address), `url`, `title`, `alt`, `width`, `height`, `caption`, `heading`, and an optional `badge`, `badge_class`, `badge_title`. `term-card.html`: `title`, `url`, `description`, `icon`, `heading`.
+A card column for a gallery. It takes explicit params, so a site maps its own field names to them: `image` (site path or full https address), `url`, `title`, `alt`, `width`, `height`, `caption`, `heading`, and an optional `badge`, `badge_class`, `badge_title`.
 
 ## `leaflet-map.html`
 
