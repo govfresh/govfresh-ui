@@ -41,6 +41,8 @@ with sync_playwright() as p:
             check("HTML in text shows as text", pg.locator(".gf-transcript-body img").count() == 0)
             h = pg.evaluate("Math.min(...[...document.querySelectorAll('.gf-transcript .accordion-button')].map(b => b.getBoundingClientRect().height))")
             check("toggle at least 24px tall (WCAG 2.5.8)", h >= 24, h)
+            hh = pg.evaluate("Math.max(...[...document.querySelectorAll('.gf-transcript .accordion-header')].map(e => e.getBoundingClientRect().height - e.querySelector('button').getBoundingClientRect().height))")
+            check("heading adds no padding around the toggle", hh == 0, hh)
         axe(pg, f"{scheme}, closed")
         pg.screenshot(path=f"{OUT}/transcript-{scheme}-closed.png", full_page=True)
         open_all(pg)
