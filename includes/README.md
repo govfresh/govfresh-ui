@@ -170,3 +170,14 @@ Both consumers need `_data/connect.yml`'s icon-size (`sm`/`md`/`lg`/`xl`) and ic
 ## Consumer CSS still required for anything not in `govfresh-ui/theme/gf-components.css`
 
 `.navbar`/`.nav-link`/`.navbar-toggler`/`.navbar-collapse`/`#logo`/`.btn`/`.card`/`.badge`/`.breadcrumb`/`.icon-link`/`.bio-callout`/`.bio-avatar`/`.content-narrow`/`.thoughts-layout`/`.thoughts-toc`/`.cta-banner`/`.cta-banner-sponsor`/`footer`/`.footer-bar`/`.footer-nav`/`.icon-line`/`.img-caption`/`.img-credit`/`.card-feature`/`.card-sm`/`.card-icon`/`.card-description`/`.card-byline`/`.card-caption`/`.card-tags`/`.bio-text`/`.cta-text`/heading-anchor-link visibility are all in `govfresh-ui/theme/gf-components.css` now — vendoring the markup here does also get you the matching look for those. `.share`/anything else not listed there still needs each consumer's own styling. If you add markup here that needs shared styling, add the CSS to `gf-components.css` in the same change, not as a follow-up — that's the rule this exact pair of files broke twice already (once with the original theme split, once when `footer.html` was promoted to shared markup but its CSS was initially left per-consumer "because it genuinely differed" — it only differed because each site had separately hand-rolled it; once the markup was shared, the CSS should have moved with it in the same change, not a follow-up round after a user reported the visible mismatch).
+
+## `media-transcript.html`
+
+A closed "Transcript" accordion under a video or audio player, the same as ScanGov's. Params: `key` (a YouTube ID, or an audio file name without `.mp3`), `level` (heading level of the toggle, default 2; use one below the heading the player sits under) and an optional `id` for two players on one page. It reads `site.data.transcripts[key]`, so each transcript is its own `_data/transcripts/<key>.yml`: a list of paragraphs, each a string, or `speaker` and `text` for interviews. Text is escaped. Long transcripts scroll inside the box, which takes focus so keyboard users can scroll it. Draws nothing when there is no transcript.
+
+```liquid
+{% include media-transcript.html key=page.video %}
+{% include media-transcript.html key=episode_key level=3 %}
+```
+
+Clean up raw captions or speech-to-text with the `transcript-cleanup` skill. A working example and browser test is `tests/media-transcript/`.
