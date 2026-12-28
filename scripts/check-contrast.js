@@ -43,7 +43,7 @@ const TEXT = [
   ['--bs-secondary-color', '--bs-tertiary-bg'],
   ['--bs-tertiary-color', '--bs-body-bg'], // .text-body-tertiary
   ['--site-link-visited', '--bs-tertiary-bg'],
-  ['--bs-body-bg', '--bs-primary'], // page-colored text on a primary fill
+  ['--bs-body-bg', '--bs-primary'], // page-colored text on a primary fill (active pills, the pager's current page)
   ['--bs-code-color', '--bs-body-bg'],
   ['#ffffff', '--bs-secondary'], // .text-bg-secondary badges (role.html, photo-card.html)
   ['#ffffff', '--bs-success'], // .text-bg-success badges (schemaGov, southern-unionists)
