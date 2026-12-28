@@ -90,13 +90,22 @@ Built on the `wcag-aaa-contrast` branches in govfresh-ui and all four sites (202
 - [x] Every pair is in `check-contrast.js` (112 pairs, light and dark), and `npm run lint` runs it with `--aaa`. `gf-theme.css` and `gf-components.css` synced to every site.
 - [x] govfresh.github.io only: DM answer bubbles `#f8f9fa` light and `#212121` dark (link 7.2 and 7.1).
 
-Result (2026-12-28): component tests pass with `AAA=1`; ramp-check on all 4 sites has zero failures and no enhanced-contrast warnings (govfresh.github.io 31 pages, lukefretwell.github.io 16, southern-unionists 24, schemaGov 11; light and dark, phone and desktop). AAA warnings left are for later steps: thin focus rings (Step 3), focus partly covered (Step 3) and reading level (Step 9).
+Result (2026-12-28): component tests pass with `AAA=1`; ramp-check on all 4 sites has zero failures and no enhanced-contrast warnings (govfresh.github.io 31 pages, lukefretwell.github.io 16, southern-unionists 24, schemaGov 11; light and dark, phone and desktop). AAA warnings left are for later steps: thin focus rings (Step 3), focus partly covered (Step 3) and reading level (Step 9). Step 3 has since cleared the thin rings.
 
 ## Step 3: Focus, 2.4.12 and 2.4.13 (govfresh-ui)
 
-- [ ] One global `*:focus-visible` rule with a 3px outline (`*:` so PurgeCSS keeps it). Raise the 2px rings to 3px.
+Built on the `wcag-aaa-focus` branches in govfresh-ui and all four sites (2026-12-28); not yet merged.
+
+- [x] One global `*:focus-visible` rule in gf-theme.css: 3px solid outline in the link color, 2px off the element (`--gf-focus-width`, `--gf-focus-offset`). It replaces the 2px rule that only covered links, buttons and fields, so scrolling boxes, map pins and anything else with a `tabindex` get it too.
+- [x] Bootstrap's faint box-shadow focus on `.btn`, `.btn-close`, `.nav-link`, `.page-link`, fields, checkboxes and ranges is replaced by the same ring.
+- [x] 2px rings raised to 3px: navbar toggler, accordion, transcript box, focused cards. southern-unionists' roster sort button too; govfresh.github.io's Plyr ring is now solid, not dotted.
+- [x] schemaGov code blocks and tables, southern-unionists map pins: the thin browser ring (176 and 336 warnings) is gone; they get the global ring.
 - [x] Check focus is not covered by the sticky table of contents or the fixed CTA banner: done in Step 1b (TOC height cap, `scroll-padding-bottom`).
-- [ ] Rebuild lukefretwell.github.io and check the rule survives PurgeCSS.
+- [x] CTA banner: a focused box taller than the screen (schemaGov's long tables on a phone) can't scroll clear of it, so the banner fades and lets clicks through while that box has focus. Its links stay in the tab order and it shows again when one takes focus.
+- [x] lukefretwell.github.io rebuilt: the rule survives PurgeCSS (the minifier writes it as `:focus-visible` after purging, the same rule), and so do the two custom properties.
+- [x] Browser tests: `tests/cta-banner/` checks the 3px solid ring on a link, button, nav link, field, scrolling box, skip link and card, and the banner stepping aside; `tests/leaflet-map/` checks the pin ring; `tests/media-transcript/` the transcript box ring.
+
+Result (2026-12-28): component tests pass with `AAA=1`; ramp-check on all 4 sites passes with zero failures and no thin-ring warnings. 26 "focus partly covered" warnings remain (govfresh.github.io 8, lukefretwell.github.io 2, schemaGov 8, southern-unionists 8): every one is an inline link that wraps onto a second line, where ramp-check samples points inside the link's whole box and lands on the next word or link in the same sentence. Nothing covers them. ScanGov found the same false alarm. When Step 13 switches to AAA, allowlist them with that reason.
 
 ## Step 4: Targets, 2.5.5 (govfresh-ui)
 
@@ -159,7 +168,7 @@ Result (2026-12-28): component tests pass with `AAA=1`; ramp-check on all 4 site
 
 1. Step 1 (test bar) so every later step can prove itself. Built (2026-12-28).
 2. Step 1b (AA failures the new checks find). Built (2026-12-28).
-3. Step 2 (contrast). Built (2026-12-28). Then Steps 3 to 6 in govfresh-ui (CSS and JS), synced to all sites.
+3. Step 2 (contrast). Built (2026-12-28). Step 3 (focus). Built (2026-12-28). Then Steps 4 to 6 in govfresh-ui (CSS and JS), synced to all sites.
 4. Steps 7 and 8 (includes and lint).
 5. Step 9 (plain language), after ScanGov's Step 9 so the same tool is used.
 6. Steps 10 and 11.

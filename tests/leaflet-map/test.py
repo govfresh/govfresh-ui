@@ -95,6 +95,10 @@ with sync_playwright() as p:
           }); return [off, bad]; }""")
         check(f"some pins start outside the map (test setup) ({scheme})", out[0] > 0, out)
         check(f"every pin takes focus and shows when focused ({scheme})", not out[1], out)
+        # Pins get the shared 3px ring, not the browser's thin one (2.4.13).
+        pg.keyboard.press("Shift"); pg.locator(".leaflet-marker-icon").first.focus()
+        ring = pg.evaluate("(() => { const s = getComputedStyle(document.activeElement); return [s.outlineStyle, s.outlineWidth]; })()")
+        check(f"focused pin has a 3px solid ring ({scheme})", ring == ["solid", "3px"], ring)
         axe(pg, f"phone {scheme}")
         pg.screenshot(path=f"{OUT}/map-phone-{scheme}.png", full_page=True)
         # A one-finger swipe that starts on the map scrolls the page.
