@@ -1,0 +1,168 @@
+# WCAG 2.2 AAA: as much as we can
+
+Meet as many WCAG 2.2 AAA success criteria as we can across govfresh-ui and every site that uses it, using code and automated checks only. Hand testing (screen readers, phones) is out of scope here. AA stays the floor: no change may break it.
+
+Modeled on ScanGov's plan (`scangov/components/docs/plans/wcag-aaa.md`), which has finished its color, focus, target, layout and motion steps and is now on links, structure and plain language. Same step order and numbering, so the two plans can be read side by side. Where ScanGov already built a tool or rule, copy its approach instead of inventing a new one.
+
+Repos: govfresh-ui (source of shared CSS, includes, layouts, JS), govfresh.github.io, lukefretwell.github.io, schemaGov, southern-unionists, govfresh-standards (the policy).
+
+Decisions (2026-12-28):
+
+- Darken the light brand blue from `#0050d8` to about `#0049c6` to reach 7:1, even though every site looks a little darker.
+- Links open in the same tab: remove `target="_blank"` rather than add a note.
+- Use ramp-check on each site (the tool ScanGov uses), alongside the Python axe tests for components.
+
+## Today
+
+- Tests: each component in `tests/` has a Python Playwright test that runs axe with the AA tags. No site runs a whole-site check. No contrast script. No AAA tags.
+- `gf-components.css` already has a reduced-motion rule (turns off transitions and animations), a forced-colors rule, 24px link rows, 44px nav links and toggler, and `scroll-margin-top` on headings.
+- `bar-chart.js` already turns off Chart.js animation under reduced motion.
+- `media-transcript.html` already gives video and audio a transcript (1.2.8 starts here).
+- The leaflet map already has a "List of places" table as the non-map way in.
+- lukefretwell.github.io runs PurgeCSS after build. ScanGov found PurgeCSS drops a bare `:focus-visible` rule; check for the same here.
+- Focus rings are 2px (`0.125rem`) on the toggler, accordion, transcript and others. ScanGov moved to 3px.
+- `target="_blank"` in `share.html`, `link-list.html`, `news.html` and `layouts/work.html`.
+- Contrast against 7:1 (AAA text):
+  - Light link and primary `#0050d8` on white: 6.69. Fails.
+  - Light visited `#5942d2`: 6.70. Fails.
+  - Light secondary `#565c65`: 6.74. Fails.
+  - Dark link and primary `#4a90e2` on `#1a1a1a`: 5.29. Fails.
+  - Dark visited `#a093f7`: 6.64. Fails.
+  - White on the dark primary button `#4a90e2` would be 3.29, but no shared button uses it: `.btn` is body text on a body-colored fill (16:1).
+  - Code `--code-generic-inserted` and `--code-class-function` `#678cb1` on black: 5.96. Fails.
+  - Body text, dark secondary, the other code colors: pass.
+  - Field borders (`#767676` light 4.54, `#8c8c8c` dark 5.18) are non-text and pass 3:1.
+  - Bootstrap defaults gf-ui did not override, found by `check-contrast.js` (2026-12-28): dark link on Bootstrap's dark secondary and tertiary backgrounds (3.49, 4.05) failed AA (fixed in Step 1b). Below AAA: light code pink `#d63384` (4.50), form valid and invalid colors (4.53), gray badges `.text-bg-secondary` (4.69), dark highlight (6.14).
+
+## Out of scope (needs people or production work)
+
+- 1.2.6 Sign language, 1.2.7 Extended audio description: video production.
+- 1.2.9 Live audio, 1.4.7 Background audio: no live or mixed audio on the sites.
+- 3.1.6 Pronunciation: no words need it today.
+- 2.2.5, 2.2.6, 3.3.9 (ScanGov's Step 12): no site has sign-in or sessions. Recorded as "not applicable" in Step 13.
+- Screen reader, phone and zoom checks by hand.
+
+## Step 1: Test bar first (govfresh-ui, all sites)
+
+Built on the `wcag-aaa-tests` branches in govfresh-ui and all four sites (2026-12-28); not yet merged.
+
+- [x] Shared axe helper `tests/a11y.py`: A and AA fail; `wcag2aaa` findings print as warnings, and fail with `AAA=1`. All component tests use it; site-search got axe runs for the first time (box, no results, results page, failed load, light, dark, phone).
+- [x] Ran every component test with AAA on. Starting list: enhanced contrast only (link blue, secondary text, the map's attribution links), in 24 states across the 4 tests. Not committed as a baseline.
+- [x] ramp-check in each site (`ramp-check.config.js`, `a11y-allowlist.json`, `npm run serve:a11y`, `npm run a11y`), a page per layout, light and dark, phone and desktop, reduced motion, `policy: "wcag22-aa"`, analytics blocked. Test ports: govfresh 8090, lukefretwell 8091, southern-unionists 8092, schemaGov 8093. The built site is served by `scripts/gf-serve-site.mjs`, a shared file vendored by `check-sync.js`. Jekyll sites exclude the test files, `package.json` and `node_modules` from the build (govfresh.github.io used to publish its `node_modules`).
+- [x] `scripts/check-contrast.js`: reads Bootstrap's own tokens, then gf-theme.css, light and dark; text fails below 4.5:1 and warns below 7:1 (`--aaa` makes 7:1 fail); non-text 3:1.
+- [x] `scripts/check-css.js` (no justified text).
+- [x] `package.json` (axe-core only), `npm run lint`, `npm run test:components` (`scripts/test-components.sh`, port 8095), and `.github/workflows/check.yml` running both.
+- [ ] Optional: run ramp-check in each site's CI (the sites deploy with GitHub Pages; ScanGov runs it in its deploy workflow).
+
+## Step 1b: Fix the AA failures the new checks find (govfresh-ui, then sync)
+
+Built on the `wcag-aaa-tests` branches (2026-12-28). Every fix in a shared file is in govfresh-ui and synced with `check-sync.js`.
+
+- [x] Dark shaded backgrounds: Bootstrap's dark `--bs-secondary-bg` and `--bs-tertiary-bg` (`#343a40`, `#2b3035`) left the link blue at 3.49 and 4.05; gf-theme.css now sets `#212121` and `#1e1e1e` (4.9 and 5.1).
+- [x] CTA banner: hidden with `visibility: hidden` (not only opacity and `tabindex="-1"`), so its links leave the tab order and the accessibility tree while hidden, and are reachable when shown (2.1.1). `html:has(#cta-banner)` gets `scroll-padding-bottom` so focused content scrolls clear of it (2.4.11).
+- [x] Sticky table of contents: capped to the screen height (above the banner when there is one) and scrolls inside itself; long ones used to run off the bottom where focused links were hidden (2.4.11).
+- [x] Card links: the ring stays on the whole card, and the link text now also underlines on focus, so the focused link itself changes (2.4.7).
+- [x] Skip link: every `<main id="main-content">` has `tabindex="-1"`, so the skip link moves focus into it on every layout (2.4.1).
+- [x] Map (leaflet-map.js): "List of places" heading is one level below the heading before the map (1.3.1); a focused pin outside the visible map pans into view (2.1.1, 2.4.7); zoom buttons' text in rem, not Leaflet's px (1.4.4).
+- [x] Bar chart: canvas capped at its container's width while Chart.js catches up on resize (1.4.10).
+- [x] Contact links (`icon-line`): 24px tall targets (2.5.8).
+- [x] YouTube: new shared `includes/youtube.html` with lite-youtube-embed copied from ScanGov (`vendor/lite-yt-embed/`): a poster and one named play button, no YouTube frame until play. YouTube's own player failed ARIA and button-name checks inside its frame. govfresh.github.io uses it for page videos, the latest feed and three Signal posts (which had generic "YouTube video player" titles).
+- [x] govfresh.github.io only: Plyr audio player focus ring in the link color (its fallback was the page color) and `:focus-visible` rings; Plyr text sizes in rem (1.4.4, 2.4.7). Dark DM answer bubbles `#262626` (link 4.6:1, was 4.36).
+- [x] schemaGov only: markdown code blocks and table wrappers get `tabindex="0"` so keyboard users can scroll them (2.1.1).
+- [x] Config: `/events/` on govfresh.github.io is a redirect to the live home page, so it left the scanned pages; schemaGov's `/examples/` page was a leftover file from an old build.
+- [x] Browser tests for every fix: new `tests/cta-banner/` and `tests/youtube/`, more checks in `tests/leaflet-map/`.
+- [x] CTA banner race: the banner script measures the footer on each update and on focus, instead of waiting for an IntersectionObserver callback, so a footer link focused by Tab is never under the banner (2.4.11).
+
+Result of the last full run (2026-12-28): all 4 sites pass AA with zero failures, zero errors and an empty allowlist (govfresh.github.io 31 pages, lukefretwell.github.io 16, southern-unionists 24, schemaGov 11; light and dark, phone and desktop). AAA warnings left, for Steps 2 on: enhanced contrast (most of them), reading level, thin focus rings on schemaGov and southern-unionists, and focus partly covered.
+
+## Step 2: Color and contrast, 1.4.6 (govfresh-ui, then sync)
+
+- [ ] Light link and primary: darken `#0050d8` to about `#0049c6` (7.59 on white). Check it on Bootstrap's light secondary background too. `-rgb`, hover and focus tokens match.
+- [ ] Light visited: about `#5135c4` (7.91).
+- [ ] Light secondary: about `#4f555d` (7.53).
+- [ ] Dark link and primary: about `#7ab0ee` (7.68 on `#1a1a1a`); dark text on the dark primary button (7.68).
+- [ ] Dark visited: about `#b0a6f8` (8.0).
+- [ ] Code `#678cb1`: about `#85a6c7` (8.28 on black).
+- [ ] Set Bootstrap's own secondary, tertiary, danger, success and warning text and fill tokens to pass 7:1 for text and 3:1 against the page, in both themes.
+- [ ] Find every place a chart, map or badge color is used as text; fills and strokes only need 3:1.
+- [ ] Add each pair to `check-contrast.js`. Sync `gf-theme.css` to every site.
+
+## Step 3: Focus, 2.4.12 and 2.4.13 (govfresh-ui)
+
+- [ ] One global `*:focus-visible` rule with a 3px outline (`*:` so PurgeCSS keeps it). Raise the 2px rings to 3px.
+- [x] Check focus is not covered by the sticky table of contents or the fixed CTA banner: done in Step 1b (TOC height cap, `scroll-padding-bottom`).
+- [ ] Rebuild lukefretwell.github.io and check the rule survives PurgeCSS.
+
+## Step 4: Targets, 2.5.5 (govfresh-ui)
+
+- [ ] 44px for buttons, nav links, pagination, form controls, close buttons, dropdown items, breadcrumb links, footer links, share buttons, the search box, map controls and a link alone in a list or table cell. Put the 24px floor in `:where()` so these win.
+- [ ] Leave links inside sentences alone (allowed by the criterion).
+- [ ] Check reflow at 320px on every site.
+
+## Step 5: Reading layout, 1.4.8 (govfresh-ui)
+
+- [ ] Cap prose at 80 characters (`max-width: 80ch` on `p`, `li`, `dd`, `blockquote` and `figcaption` in `main`, not in tables).
+- [ ] Line height is already 1.6; check that wrapped labels (cards, charts, map popups) are at least 1.5.
+- [ ] No justified text (`check-css.js`).
+- [ ] Colors follow the OS setting and forced-colors mode (`theme.js`; already true, keep it).
+
+## Step 6: Motion and timing, 2.2.3, 2.2.4, 2.3.3 (govfresh-ui)
+
+- [ ] Leaflet map: no zoom or fade animation under reduced motion.
+- [ ] `copy-field.js` and `share.js` reset their "Copied" message on a timer: keep the message until the next action, or confirm the timer only clears a status and hides nothing people need.
+- [ ] `cta-banner.js`: no slide-in under reduced motion; it never appears or leaves on a timer.
+- [ ] Nothing on any page changes on its own without a way to pause it.
+
+## Step 7: Links and context, 2.4.8, 2.4.9, 3.2.5 (govfresh-ui, all sites)
+
+- [ ] Location: `breadcrumb.html` on every page but home and 404, starting with Home. Nav marks the current page with `aria-current="page"`.
+- [ ] Link purpose: a content lint that fails vague link text ("here", "more", "read more", "click") and warns on a bare URL as link text and on two links with the same text going to different places. Port ScanGov's `content-lint/check-content.js`.
+- [ ] Links that open a new tab: remove `target="_blank"` (`share.html`, `link-list.html`, `news.html`, `layouts/work.html`, and any in the sites), or add "opens in a new tab" to each. See question 2.
+- [ ] Redirect pages at a 0 delay; the lint fails a `meta refresh` delay above 0.
+
+## Step 8: Headings and structure, 2.4.10, 1.3.6 (all sites)
+
+- [ ] Lint: more than 300 words with no heading warns.
+- [ ] A structure check on built pages: one `main`, one header and footer, every `nav` named, a breadcrumb, icons hidden or named, no new tabs. Port ScanGov's `scripts/check-structure.js`.
+- [ ] Form fields for personal data have `autocomplete` (name, email, organization).
+
+## Step 9: Plain language, 3.1.3, 3.1.4, 3.1.5 (content lint, all sites)
+
+- [ ] Reading level: warn above grade 9 per page. Reuse schemaGov's `scripts/readability.py` or ScanGov's ARI scoring, whichever ScanGov settles on in its Step 9.
+- [ ] Abbreviations: a shared `abbreviations.json`; lint that each one is spelled out on first use on a page, or wrapped in `<abbr title>`.
+- [ ] Unusual words: a glossary page built from a `glossary.json`; the first use of a term on a page links to it. Align terms with govfresh-standards `content-design/`.
+
+## Step 10: Media, 1.2.8 (govfresh-ui, govfresh.github.io, lukefretwell.github.io)
+
+- [ ] Every audio and video embed uses `media-transcript.html` with a full transcript.
+- [ ] Lint: an embed without a transcript fails.
+
+## Step 11: Forms, help and keyboard, 3.3.5, 3.3.6, 2.1.3 (govfresh-ui, all sites)
+
+- [ ] Context help: each field that needs it has a hint tied by `aria-describedby` (site search already does).
+- [ ] Error prevention (all): every form that sends data lets people review, undo or confirm.
+- [ ] Keyboard (no exception): every chart has a keyboard-reachable data table (`bar-chart.html`); the map's list of places covers every pin; nothing needs a mouse or a drag.
+
+## Step 13: Say what we meet (govfresh-standards, all sites)
+
+- [ ] Update `govfresh-standards/accessibility/README.md`: WCAG 2.2 AA baseline, plus the AAA criteria met, not met and not applicable (with reasons).
+- [ ] Update each site's accessibility statement (govfresh.github.io has one; add one where missing).
+- [ ] Switch every ramp-check config and component test to AAA.
+- [ ] Update the gf-ui skill and `CLAUDE.md` checks to the AAA bar.
+
+## Build order
+
+1. Step 1 (test bar) so every later step can prove itself. Built (2026-12-28).
+2. Step 1b (AA failures the new checks find). Built (2026-12-28).
+3. Steps 2 to 6 in govfresh-ui (CSS and JS), one PR, synced to all sites.
+4. Steps 7 and 8 (includes and lint).
+5. Step 9 (plain language), after ScanGov's Step 9 so the same tool is used.
+6. Steps 10 and 11.
+7. Step 13.
+
+## Done when
+
+- [ ] Every site's ramp-check runs at AAA with zero violations in light and dark, phone and desktop.
+- [ ] Every component test runs axe with `wcag2aaa` and passes.
+- [ ] `check-contrast.js`, `check-css.js` and the content lint pass in every repo.
+- [ ] govfresh-standards and each site's accessibility statement list what is met and what is not.

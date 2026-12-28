@@ -1,28 +1,25 @@
 # Browser tests for includes/media-transcript.html and its styles.
 #
 # Needs Python Playwright (pip install playwright), Google Chrome and a copy
-# of axe-core's axe.min.js (npm install axe-core). Serve govfresh-ui's root,
+# of axe-core (npm install, or AXE=/path/to/axe.min.js). Serve govfresh-ui's root,
 # then run:
 #
 #   python3 -m http.server 8095 --bind 127.0.0.1
-#   AXE=/path/to/axe.min.js python3 tests/media-transcript/test.py http://127.0.0.1:8095/tests/media-transcript/ /tmp
+#   python3 tests/media-transcript/test.py http://127.0.0.1:8095/tests/media-transcript/ /tmp
 #
 # The second argument is where screenshots go. Exits 1 if a check fails.
 import os, sys
 from playwright.sync_api import sync_playwright
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from a11y import make_axe, summary
 B = sys.argv[1]
 OUT = sys.argv[2]
-AXE = open(os.environ["AXE"]).read()
-TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
 fails = []
 def check(name, ok, detail=""):
     print(("PASS " if ok else "FAIL ") + name + (f"  [{detail}]" if detail and not ok else ""))
     if not ok: fails.append(name)
 
-def axe(pg, label):
-    pg.add_script_tag(content=AXE)
-    v = pg.evaluate("tags => axe.run(document, {runOnly: {type: 'tag', values: tags}}).then(r => r.violations.map(v => v.id + ': ' + v.nodes.length))", TAGS)
-    check(f"axe: no violations ({label})", not v, v)
+axe = make_axe(check)
 
 def open_all(pg):
     for b in pg.locator(".gf-transcript .accordion-button").all():
@@ -112,5 +109,6 @@ with sync_playwright() as p:
     check("high contrast: toggle focus ring shows", ring == "solid", ring)
     pg.screenshot(path=f"{OUT}/transcript-forced-colors.png")
     br.close()
+summary()
 print(f"{len(fails)} failed")
 sys.exit(1 if fails else 0)

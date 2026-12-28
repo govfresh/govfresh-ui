@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CTA banner test</title>
+<script src="/js/theme.js"></script>
+<link rel="stylesheet" href="/vendor/bootstrap.min.css">
+<link rel="stylesheet" href="/theme/gf-theme.css">
+<link rel="stylesheet" href="/theme/gf-components.css">
+</head>
+<body>
+<!-- Test page for includes/cta-banner.html and js/cta-banner.js, with the
+     pieces they meet on a real page: the skip link and main target, a
+     sticky table of contents (toc-layout.html) and stretched-link cards
+     (card-grid.html). Serve govfresh-ui's root (python3 -m http.server 8095)
+     and open /tests/cta-banner/. The banner markup is what the include draws
+     for one link. -->
+<a href="#main-content" class="visually-hidden-focusable">Skip to main content</a>
+<nav class="navbar navbar-expand-lg" id="nav" aria-label="Primary navigation"><div class="container"><a class="navbar-brand" href="#">Site</a></div></nav>
+<main id="main-content" tabindex="-1">
+  <div class="container py-4">
+    <h1>CTA banner test</h1>
+    <p>Static text first, so the skip link's next Tab stop is the first card.</p>
+    <div class="row g-3 mb-4">
+      <div class="col-6"><div class="card h-100"><div class="card-body"><h2 class="h5"><a href="#one" class="card-link stretched-link">First card</a></h2><p class="mb-0">A short summary.</p></div></div></div>
+      <div class="col-6"><div class="card h-100"><div class="card-body"><h2 class="h5"><a href="#two" class="card-link stretched-link">Second card</a></h2><p class="mb-0">A short summary.</p></div></div></div>
+    </div>
+    <div class="row toc-layout">
+      <div class="col">
+        <h2 id="s1">Section 1</h2><p style="height: 60vh">Long text.</p>
+        <h2 id="s2">Section 2</h2><p style="height: 60vh">Long text.</p>
+        <h2 id="s3">Section 3</h2><p style="height: 60vh">Long text.</p>
+        <h2 id="s4">Section 4</h2><p style="height: 60vh">Long text.</p>
+      </div>
+      <div class="col-auto toc-sidebar" id="toc">
+        <nav aria-label="On this page"><ul class="list-unstyled">
+          <li><a class="toc-link" href="#s1">Section 1</a></li><li><a class="toc-link" href="#s2">Section 2</a></li>
+          <li><a class="toc-link" href="#s3">Section 3</a></li><li><a class="toc-link" href="#s4">Section 4</a></li>
+          <li><a class="toc-link" href="#s1">Entry 5</a></li><li><a class="toc-link" href="#s1">Entry 6</a></li>
+          <li><a class="toc-link" href="#s1">Entry 7</a></li><li><a class="toc-link" href="#s1">Entry 8</a></li>
+          <li><a class="toc-link" href="#s1">Entry 9</a></li><li><a class="toc-link" href="#s1">Entry 10</a></li>
+          <li><a class="toc-link" href="#s1">Entry 11</a></li><li><a class="toc-link" href="#s1">Entry 12</a></li>
+          <li><a class="toc-link" href="#s1">Entry 13</a></li><li><a class="toc-link" href="#s1">Entry 14</a></li>
+          <li><a class="toc-link" href="#s1">Entry 15</a></li><li><a class="toc-link" href="#s1">Entry 16</a></li>
+          <li><a class="toc-link" href="#s1">Entry 17</a></li><li><a class="toc-link" href="#s1">Entry 18</a></li>
+          <li><a class="toc-link" href="#s1">Entry 19</a></li><li><a class="toc-link" href="#s1">Entry 20</a></li>
+          <li><a class="toc-link" href="#s1">Entry 21</a></li><li><a class="toc-link" href="#s1">Entry 22</a></li>
+          <li><a class="toc-link" href="#s1">Last entry</a></li>
+        </ul></nav>
+      </div>
+    </div>
+  </div>
+</main>
+<div id="cta-banner" class="cta-banner">
+  <div class="container d-flex align-items-center justify-content-between">
+    <div class="d-flex flex-wrap gap-2">
+      <a href="#subscribe" aria-label="Subscribe" class="cta-banner-button btn btn-sm"><span>Subscribe</span></a>
+    </div>
+    <span class="cta-banner-sponsor d-none d-md-inline">Sponsor: <a href="#sponsor">Example sponsor</a></span>
+  </div>
+</div>
+<footer class="container py-4"><p>Footer <a href="#top">Back to top</a></p></footer>
+<script src="/js/cta-banner.js" defer></script>
+</body>
+</html>

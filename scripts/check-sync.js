@@ -47,7 +47,8 @@ const trackedFiles = [
   ...['leaflet/leaflet.js', 'leaflet/leaflet.js.map', 'leaflet/leaflet.css', 'leaflet/LICENSE',
     'leaflet/images/layers.png', 'leaflet/images/layers-2x.png', 'leaflet/images/marker-icon.png',
     'leaflet/images/marker-icon-2x.png', 'leaflet/images/marker-shadow.png',
-    'chartjs/chart.umd.min.js', 'chartjs/chart.umd.min.js.map', 'chartjs/LICENSE.md', 'chartjs/LICENSE-kurkle-color.md']
+    'chartjs/chart.umd.min.js', 'chartjs/chart.umd.min.js.map', 'chartjs/LICENSE.md', 'chartjs/LICENSE-kurkle-color.md',
+    'lite-yt-embed/lite-yt-embed.js', 'lite-yt-embed/lite-yt-embed.css']
     .filter((file) => existsSync(path.join(root, 'vendor', file)))
     .map((file) => ({ sourcePath: `vendor/${file}`, consumerPath: `assets/gf-ui/${file}` })),
   { sourcePath: 'js/analytics.js', consumerPath: 'js/analytics.js', partialsOnly: true },
@@ -60,6 +61,9 @@ const trackedFiles = [
   { sourcePath: 'data/icon_presets.json', consumerPath: '_data/icon_presets.json' },
   { sourcePath: 'robots.txt', consumerPath: 'robots.txt', partialsOnly: true },
   { sourcePath: 'vendor/icons/arrow-up-right-from-square.svg', consumerPath: 'assets/img/icons/arrow-up-right-from-square.svg' },
+  // Build tooling, not a served asset: lives in the site's root (siteRoot),
+  // never in schemaGov's public/. Every site runs ramp-check with it.
+  { sourcePath: 'scripts/gf-serve-site.mjs', consumerPath: 'scripts/gf-serve-site.mjs', siteRoot: true, addIfMissing: true },
 ];
 
 // includes/ and layouts/ are Jekyll partials vendored 1:1 by filename —
@@ -119,7 +123,8 @@ for (const consumer of consumers) {
     if (f.partialsOff && consumer.partials) continue;
     let buf = readFileSync(path.join(root, f.sourcePath));
     if (f.fonts) buf = Buffer.from(applyFonts(buf.toString('utf8'), consumer));
-    compare(f.sourcePath, buf, consumer, path.join(f.consumerPath.startsWith('_') ? (consumer.siteRoot ?? consumer.dir) : consumer.dir, f.consumerPath));
+    const base = f.siteRoot || f.consumerPath.startsWith('_') ? (consumer.siteRoot ?? consumer.dir) : consumer.dir;
+    compare(f.sourcePath, buf, consumer, path.join(base, f.consumerPath), f.addIfMissing);
   }
   if (!consumer.partials && !consumer.includeOnly) continue;
   for (const { sourceDir, consumerDir } of trackedDirs) {

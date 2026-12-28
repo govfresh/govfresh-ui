@@ -34,6 +34,14 @@ js/
 templates/                    # static component reference pages (not yet populated — see below)
 scripts/
   check-sync.js                # drift checker — every file in includes/ and layouts/ is tracked automatically, plus the explicitly-listed theme/vendor/js files
+  check-contrast.js            # color token pairs in gf-theme.css: fails below AA, warns below AAA (--aaa fails)
+  check-css.js                 # no justified text (WCAG AAA 1.4.8)
+  test-components.sh           # runs every tests/*/test.py on port 8095
+  gf-serve-site.mjs            # serves a site's built _site for ramp-check; vendored to each site's scripts/
+tests/
+  a11y.py                      # shared axe check: AA fails, AAA warns (AAA=1 fails)
+  <component>/                 # a test page and test.py per component
+plans/                        # work plans, e.g. wcag-aaa.md
 SYNCING.md
 ```
 
@@ -158,7 +166,11 @@ Every shared include, layout, style and script must meet [WCAG 2.2](https://www.
 - **Reflow and spacing.** No sideways scroll at 320 CSS pixels or 200% zoom, and nothing clipped with WCAG text spacing applied (1.4.4, 1.4.10, 1.4.12).
 - **High contrast.** Anything shown only by a background colour uses system colours under `@media (forced-colors: active)`.
 - **Names and messages.** Every field has a visible label (3.3.2). Changes that don't move focus, like a result count, are announced in a `role="status"` region (4.1.3). Headings and landmarks describe the page (1.3.1, 2.4.6).
-- **Browser tests.** Add the checks to the component's `tests/` page, as `tests/site-search/test.py` does.
+- **Browser tests.** Add the checks to the component's `tests/` page, as `tests/site-search/test.py` does. Use `tests/a11y.py` for axe: it fails on A and AA, and prints AAA findings as warnings.
+- **Run them.** `npm install` once, then `npm run lint` (token contrast, no justified text) and `npm run test:components`. CI runs both.
+- **Whole sites.** Each site runs [ramp-check](https://github.com/Mayor-s-Office-of-Innovation/ramp-check) on a page per layout, light and dark, phone and desktop: `npm run build`, `npm run serve:a11y`, then `npm run a11y`. A and AA block; AAA warns.
+
+Going further, toward WCAG 2.2 AAA: see `plans/wcag-aaa.md`.
 
 ## Content conventions
 
@@ -172,7 +184,7 @@ Accumulated authoring rules for anyone (human or agent) writing markup against t
 
 ## Development notes
 
-- No npm package, no build step — stays static-host-friendly, matching how both consumer sites deploy (GitHub Pages).
+- No npm package, no build step — stays static-host-friendly, matching how both consumer sites deploy (GitHub Pages). `package.json` exists only for the lint and test tools (axe-core); nothing is published.
 - Do not edit a consumer's vendored copy directly. Make the fix in `govfresh-ui`, then re-vendor into consumers.
 
 ## License

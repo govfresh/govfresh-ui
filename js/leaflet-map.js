@@ -120,6 +120,23 @@
       focusNext = null;
     }
 
+    // Every pin stays in the tab order, even one outside the visible map.
+    // When one takes focus there, the map moves to show it, so the focused
+    // pin is always on screen (WCAG 2.1.1, 2.4.7). The map container must
+    // not scroll itself to reach it either; Leaflet's panes are positioned,
+    // not scrolled.
+    map.getContainer().addEventListener('focusin', function (event) {
+      var node = event.target;
+      if (!node.classList || !node.classList.contains('leaflet-marker-icon')) return;
+      var box = map.getContainer();
+      box.scrollTop = 0; box.scrollLeft = 0;
+      var found = null;
+      layer.eachLayer(function (m) { if (m.getElement() === node) found = m; });
+      if (found && !map.getBounds().pad(-0.05).contains(found.getLatLng())) {
+        map.panTo(found.getLatLng(), { animate: false });
+      }
+    });
+
     function groupMarker(g) {
       var names = g.places.map(function (p) { return p.data.title; });
       var label = g.places.length + ' places: ' + names.join(', ');
@@ -161,6 +178,16 @@
   // data accordion bar-chart.html also uses), for anyone who can't use the
   // map or pick apart overlapping pins.
   var listCount = 0;
+
+  // One level below the last heading before the map (h2 under the page's
+  // h1, h3 under a section's h2), so heading levels never skip (WCAG 1.3.1).
+  function headingLevel(node) {
+    var level = 1;
+    document.querySelectorAll('h1, h2, h3, h4, h5').forEach(function (h) {
+      if (h.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING) level = +h.tagName[1];
+    });
+    return Math.min(level + 1, 6);
+  }
   function list(wrapper, markers) {
     if (!markers.length) return;
     listCount += 1;
@@ -168,7 +195,7 @@
 
     var accordion = el('div', '', 'accordion gf-data-accordion');
     var item = el('div', '', 'accordion-item');
-    var header = el('h3', '', 'accordion-header');
+    var header = el('h' + headingLevel(wrapper), '', 'accordion-header');
     var button = el('button', 'List of places', 'accordion-button collapsed');
     button.type = 'button';
     button.setAttribute('data-bs-toggle', 'collapse');

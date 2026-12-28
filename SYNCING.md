@@ -20,11 +20,15 @@ vendor/leaflet/                      -> assets/gf-ui/leaflet/          (only if 
 js/bar-chart.js                      -> assets/gf-ui/bar-chart.js      (only if the site has a chart)
 js/site-search.js                    -> assets/gf-ui/site-search.js    (only if the site has search)
 vendor/chartjs/                      -> assets/gf-ui/chartjs/          (only if the site has a chart)
+vendor/lite-yt-embed/                -> assets/gf-ui/lite-yt-embed/    (only if the site uses includes/youtube.html)
 js/analytics.js                      -> js/analytics.js (NOT assets/gf-ui/ — see below)
 favicon/site.webmanifest             -> assets/img/favicon/site.webmanifest (NOT assets/gf-ui/ — see below)
 includes/*.html                      -> _includes/<same filename>
 layouts/*.html                       -> _layouts/<same filename>
+scripts/gf-serve-site.mjs            -> scripts/gf-serve-site.mjs (site root, never public/; build tooling, not served)
 ```
+
+`scripts/gf-serve-site.mjs` serves a built site for the ramp-check accessibility scan (`npm run serve:a11y`, then `npm run a11y`). Each site keeps its own `ramp-check.config.js` (its pages and test port) and `a11y-allowlist.json`; Jekyll sites list them, `package.json` and `node_modules` in `_config.yml`'s `exclude` so they are never published. Test ports: govfresh 8090, lukefretwell 8091, southern-unionists 8092, schemaGov 8093; govfresh-ui's own component tests use 8095.
 
 `js/analytics.js` and `favicon/site.webmanifest` are the files that don't follow the `assets/gf-ui/` convention — they vendor to each consumer's own existing asset locations instead (`js/analytics.js` alongside that consumer's own page-behavior scripts like `toc-active.js`/`read-time-bar.js`; `site.webmanifest` alongside that consumer's own `favicon.svg`/`.ico`/PNGs), since that's structurally what they are. Both are Liquid-templated despite not being `.html` files — blank front matter (`---\n---`) is enough to make Jekyll process them, reading `site.title`/`site.description`/`site.data.site.*` so no per-site literal needs to be hand-authored. Don't "fix" either to match the other `js/`/`assets/gf-ui/` entries; `check-sync.js` already expects them where they are.
 

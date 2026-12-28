@@ -2,29 +2,26 @@
 # includes/breadcrumb.html.
 #
 # Needs Python Playwright (pip install playwright), Google Chrome and a copy
-# of axe-core's axe.min.js (npm install axe-core). Serve govfresh-ui's root,
+# of axe-core (npm install, or AXE=/path/to/axe.min.js). Serve govfresh-ui's root,
 # then run:
 #
 #   python3 -m http.server 8095 --bind 127.0.0.1
-#   AXE=/path/to/axe.min.js python3 tests/leaflet-map/test.py http://127.0.0.1:8095/tests/leaflet-map/ /tmp
+#   python3 tests/leaflet-map/test.py http://127.0.0.1:8095/tests/leaflet-map/ /tmp
 #
 # Map tiles are blocked, so the test runs offline. The second argument is
 # where screenshots go. Exits 1 if a check fails.
 import os, sys
 from playwright.sync_api import sync_playwright
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from a11y import make_axe, summary
 B = sys.argv[1]
 OUT = sys.argv[2]
-AXE = open(os.environ["AXE"]).read()
-TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
 fails = []
 def check(name, ok, detail=""):
     print(("PASS " if ok else "FAIL ") + name + (f"  [{detail}]" if detail and not ok else ""))
     if not ok: fails.append(name)
 
-def axe(pg, label):
-    pg.add_script_tag(content=AXE)
-    v = pg.evaluate("tags => axe.run(document, {runOnly: {type: 'tag', values: tags}}).then(r => r.violations.map(v => v.id + ': ' + v.nodes.length))", TAGS)
-    check(f"axe: no violations ({label})", not v, v)
+axe = make_axe(check)
 
 def load(pg):
     pg.route("https://tile.openstreetmap.org/**", lambda r: r.abort())
@@ -57,6 +54,8 @@ with sync_playwright() as p:
         bg, fg = pg.evaluate(GROUP)
         check(f"group count shows on its circle ({scheme})", bg != fg, f"{bg} / {fg}")
         check(f"breadcrumb shows on desktop ({scheme})", pg.locator(".breadcrumb").is_visible())
+        lvl = pg.evaluate("(() => { const hs = [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')]; const i = hs.findIndex(h => h.classList.contains('accordion-header')); return [i > 0 ? +hs[i - 1].tagName[1] : 0, +hs[i].tagName[1]]; })()")
+        check(f"list heading one level below the one before it ({scheme})", lvl[1] == lvl[0] + 1, lvl)
         axe(pg, f"desktop {scheme}")
         pg.locator(".gf-map .accordion-button").click(); pg.wait_for_timeout(500)
         axe(pg, f"desktop {scheme}, list open")
@@ -81,6 +80,21 @@ with sync_playwright() as p:
         check(f"badge glyph shows on a phone ({scheme})", bg != fg, f"{bg} / {fg}")
         crumb = pg.evaluate("document.querySelector('.breadcrumb-item a').getBoundingClientRect().height")
         check(f"breadcrumb link at least 24px tall ({scheme})", crumb >= 24, crumb)
+        # Every pin takes focus; one outside the map pans into view first.
+        # Zoom in so some pins fall outside the map.
+        for _ in range(3):
+            pg.locator(".leaflet-control-zoom-in").click(); pg.wait_for_timeout(350)
+        out = pg.evaluate("""() => { const box = document.querySelector('.gf-map-canvas').getBoundingClientRect();
+          let off = 0, bad = [];
+          [...document.querySelectorAll('.leaflet-marker-icon')].forEach((m, i) => {
+            const before = m.getBoundingClientRect();
+            if (before.right < box.left || before.left > box.right || before.bottom < box.top || before.top > box.bottom) off++;
+            m.focus();
+            const r = m.getBoundingClientRect();
+            if (document.activeElement !== m || r.right < box.left || r.left > box.right || r.bottom < box.top || r.top > box.bottom) bad.push(i);
+          }); return [off, bad]; }""")
+        check(f"some pins start outside the map (test setup) ({scheme})", out[0] > 0, out)
+        check(f"every pin takes focus and shows when focused ({scheme})", not out[1], out)
         axe(pg, f"phone {scheme}")
         pg.screenshot(path=f"{OUT}/map-phone-{scheme}.png", full_page=True)
         # A one-finger swipe that starts on the map scrolls the page.
@@ -121,11 +135,18 @@ with sync_playwright() as p:
     check("same-spot group lists both places", "Columbia courthouse" in text and "Columbia jail" in text, text)
     axe(pg, "same-spot popup open")
 
+    # Zoom buttons' text follows the reader's font size (rem, not px).
+    size = lambda: pg.evaluate("parseFloat(getComputedStyle(document.querySelector('.leaflet-control-zoom-in')).fontSize)")
+    before = size(); pg.evaluate("document.documentElement.style.fontSize = '200%'"); after = size()
+    pg.evaluate("document.documentElement.style.fontSize = ''")
+    check("zoom button text grows with the font size", after > before * 1.5, (before, after))
+
     # High contrast: badge keeps a visible edge and glyph.
     pg.emulate_media(forced_colors="active"); pg.wait_for_timeout(200)
     bg, fg = pg.evaluate(BADGE)
     check("badge glyph shows in high contrast", bg != fg, f"{bg} / {fg}")
     br.close()
 
+summary()
 print(f"\n{len(fails)} failed" if fails else "\nall passed")
 sys.exit(1 if fails else 0)
