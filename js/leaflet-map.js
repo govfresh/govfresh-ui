@@ -37,8 +37,15 @@
 
   function build(wrapper) {
     var data = JSON.parse(wrapper.querySelector('script[type="application/json"]').textContent);
-    var map = L.map(wrapper.querySelector('.gf-map-canvas'), { scrollWheelZoom: false })
+    // On a touch screen a one-finger swipe scrolls the page, not the map;
+    // pinching zooms and moves it.
+    var touch = L.Browser.mobile || L.Browser.touch && window.matchMedia('(pointer: coarse)').matches;
+    var map = L.map(wrapper.querySelector('.gf-map-canvas'), { scrollWheelZoom: false, dragging: !touch })
       .setView(data.center, data.zoom || 7);
+    if (touch) {
+      var hint = el('p', 'Pinch to zoom or move the map.', 'gf-map-hint');
+      wrapper.insertBefore(hint, wrapper.querySelector('.gf-map-canvas').nextSibling);
+    }
 
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
@@ -65,14 +72,89 @@
     });
 
     var path = [];
+    var places = [];
     (data.markers || []).forEach(function (marker) {
       var options = { title: marker.title, alt: marker.title };
       if (icons[marker.icon]) options.icon = icons[marker.icon];
-      L.marker([marker.lat, marker.lng], options).bindPopup(popup(marker)).addTo(map);
+      places.push({ data: marker, marker: L.marker([marker.lat, marker.lng], options).bindPopup(popup(marker)) });
       if (marker.path) path.push([marker.lat, marker.lng]);
     });
     if (path.length > 1) L.polyline(path, { weight: 2, className: 'gf-map-path' }).addTo(map);
+    group(map, places);
     list(wrapper, data.markers || []);
+  }
+
+  // Pins closer than GAP pixels would overlap (too small a target to tap or
+  // click), so they show as one numbered badge until the map is zoomed in
+  // far enough to split them. Regrouped on every zoom.
+  var GAP = 40;
+  function group(map, places) {
+    var layer = L.layerGroup().addTo(map);
+    var focusNext = null;
+
+    function draw() {
+      layer.clearLayers();
+      var groups = places.map(function (place) {
+        return { places: [place], point: map.latLngToLayerPoint(place.marker.getLatLng()) };
+      });
+      // Merge the closest pair until no two groups are within GAP.
+      for (;;) {
+        var best = null;
+        for (var a = 0; a < groups.length; a++) {
+          for (var b = a + 1; b < groups.length; b++) {
+            var d = groups[a].point.distanceTo(groups[b].point);
+            if (d < GAP && (!best || d < best.d)) best = { a: a, b: b, d: d };
+          }
+        }
+        if (!best) break;
+        var merged = groups[best.a].places.concat(groups[best.b].places);
+        var sum = merged.reduce(function (s, p) { return s.add(map.latLngToLayerPoint(p.marker.getLatLng())); }, L.point(0, 0));
+        groups.splice(best.b, 1);
+        groups[best.a] = { places: merged, point: sum.divideBy(merged.length) };
+      }
+      groups.forEach(function (g) {
+        var target = g.places.length === 1 ? g.places[0].marker : groupMarker(g);
+        layer.addLayer(target);
+        if (focusNext && g.places.indexOf(focusNext) !== -1 && target.getElement()) target.getElement().focus();
+      });
+      focusNext = null;
+    }
+
+    function groupMarker(g) {
+      var names = g.places.map(function (p) { return p.data.title; });
+      var label = g.places.length + ' places: ' + names.join(', ');
+      var icon = L.divIcon({ html: '<span aria-hidden="true">' + g.places.length + '</span>', className: 'gf-map-badge gf-map-group', iconSize: [32, 32], iconAnchor: [16, 16], popupAnchor: [0, -14] });
+      var m = L.marker(map.layerPointToLatLng(g.point), { icon: icon, title: label });
+      m.on('add', function () {
+        var node = m.getElement();
+        node.setAttribute('aria-label', label);
+        // Leaflet sends no click for Enter on a pin; a button takes Enter and Space.
+        node.addEventListener('keydown', function (event) {
+          if (event.key !== 'Enter' && event.key !== ' ') return;
+          event.preventDefault();
+          open();
+        });
+      });
+      m.on('click', open);
+      function open() {
+        var bounds = L.latLngBounds(g.places.map(function (p) { return p.marker.getLatLng(); }));
+        var zoom = Math.max(map.getBoundsZoom(bounds, false, L.point(GAP * 2, GAP * 2)), map.getZoom() + 1);
+        var samePlace = bounds.getNorthEast().equals(bounds.getSouthWest());
+        if (samePlace || zoom > map.getMaxZoom()) {
+          // They can't be split by zooming: list them in one popup.
+          var box = el('div', '', 'gf-map-group-popup');
+          g.places.forEach(function (p) { box.appendChild(popup(p.data)); });
+          m.bindPopup(box).openPopup();
+          return;
+        }
+        focusNext = g.places[0];
+        map.setView(bounds.getCenter(), zoom);
+      }
+      return m;
+    }
+
+    map.on('zoomend', draw);
+    draw();
   }
 
   // The same places as a table, in a closed accordion under the map (the
