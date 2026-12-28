@@ -98,12 +98,21 @@ with sync_playwright() as p:
         axe(pg, f"phone {scheme}")
         pg.screenshot(path=f"{OUT}/map-phone-{scheme}.png", full_page=True)
         # A one-finger swipe that starts on the map scrolls the page.
+        # Start from the top, swipe up from inside the map, and give a slow
+        # CI machine time to finish the scroll.
+        pg.evaluate("window.scrollTo(0, 0)"); pg.wait_for_timeout(200)
         box = pg.locator(".gf-map-canvas").bounding_box()
         x, y = box["x"] + box["width"] / 2, min(box["y"] + box["height"] - 20, 600)
+        hit = pg.evaluate("""([x, y]) => { const e = document.elementFromPoint(x, y);
+          return e ? (e.className || e.tagName) + ' / touch-action: ' + getComputedStyle(e.closest('.gf-map-canvas') || e).touchAction : 'nothing'; }""", [x, y])
         cdp = ctx.new_cdp_session(pg)
         cdp.send("Input.synthesizeScrollGesture", {"x": x, "y": y, "yDistance": -200, "gestureSourceType": "touch", "speed": 800})
-        pg.wait_for_timeout(300)
-        check(f"swipe over the map scrolls the page ({scheme})", pg.evaluate("window.scrollY") > 50, pg.evaluate("window.scrollY"))
+        try:
+            pg.wait_for_function("window.scrollY > 50", timeout=3000)
+        except Exception:
+            pass
+        sy = pg.evaluate("window.scrollY")
+        check(f"swipe over the map scrolls the page ({scheme})", sy > 50, f"scrollY {sy}, swipe at {round(x)},{round(y)} hit {hit}")
         ctx.close()
 
     # Keyboard: breadcrumb, zoom buttons, markers and the list in order,
