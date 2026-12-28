@@ -60,6 +60,8 @@ with sync_playwright() as p:
         pg.locator(".gf-map .accordion-button").click(); pg.wait_for_timeout(500)
         axe(pg, f"desktop {scheme}, list open")
         pg.locator(".leaflet-marker-icon").first.click(); pg.wait_for_timeout(300)
+        lh = pg.evaluate("[...document.querySelectorAll('.leaflet-popup-content, .leaflet-control-attribution')].map(e => { const s = getComputedStyle(e); return Math.round(parseFloat(s.lineHeight) / parseFloat(s.fontSize) * 100) / 100; })")
+        check(f"popup and credit line spacing 1.5 or more ({scheme})", len(lh) == 2 and min(lh) >= 1.49, lh)
         axe(pg, f"desktop {scheme}, popup open")
         pg.screenshot(path=f"{OUT}/map-{scheme}.png")
         pg.close()
