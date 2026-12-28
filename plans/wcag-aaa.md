@@ -109,9 +109,23 @@ Result (2026-12-28): component tests pass with `AAA=1`; ramp-check on all 4 site
 
 ## Step 4: Targets, 2.5.5 (govfresh-ui)
 
-- [ ] 44px for buttons, nav links, pagination, form controls, close buttons, dropdown items, breadcrumb links, footer links, share buttons, the search box, map controls and a link alone in a list or table cell. Put the 24px floor in `:where()` so these win.
-- [ ] Leave links inside sentences alone (allowed by the criterion).
-- [ ] Check reflow at 320px on every site.
+Built on the `wcag-aaa-targets` branches in govfresh-ui and all four sites (2026-12-28), on top of `wcag-aaa-focus`; not yet merged.
+
+- [x] 44px for buttons, nav links and the brand link, pagination, fields and selects, checkboxes (label row), close buttons, dropdown items, accordion buttons, breadcrumb links, footer links, share buttons, social icon links, map zoom and popup close buttons, the table of contents, link lists, search results, contact lines, timeline titles and dates, and a link alone in a table cell. All in the "Target size" section at the end of `gf-components.css`. The search box already was.
+- [x] The 24px floor is `:where(a, button)`, with its exceptions (card children, stretched links, hidden text and the hidden skip link) in a second `:where()` rule, all at zero specificity so the 44px rules win. A `:not()` inside `:where()` would be simpler, but PurgeCSS on lukefretwell.github.io drops that rule.
+- [x] Text links use `inline-block` with `padding-block: calc((44px - 1lh) / 2)`, not `inline-flex`: flex splits "a <mark>b</mark> c" into items and drops the spaces (search results, "ScanGov Scorecard ★").
+- [x] New classes for a site's own markup: `gf-target` (a link alone on its line) and `gf-targets` (a list whose links are all alone). Used on every site index, schemaGov's term pages and type links, southern-unionists' year headings, date lists and gallery links, and the image caption and download links in `image.html` and `image-credit.html`.
+- [x] Connect and podcast "Subscribe" icon cards: the link is a stretched link, so the whole card is the target.
+- [x] Site-only: govfresh.github.io's audio player buttons and sliders (the volume slider hides below 480px, the mute button stays) and podcast listen links; southern-unionists' roster sort buttons.
+- [x] Leave links inside sentences alone (allowed by the criterion).
+- [x] `scripts/check-targets.mjs`: run from a site with `serve:a11y` up. Lists every target under 44px except a link in a run of text and map pins (the list of places is the equivalent), at phone and desktop width, and any page wider than 320px. ramp-check doesn't test 2.5.5.
+- [x] Browser tests: `tests/cta-banner/` checks 44px on every kind of target, that a link in a sentence stays inline, that words in a 44px link keep their spaces, that the hidden skip link stays 1px, and no sideways scroll at 390 and 320px; `tests/leaflet-map/` the 44px breadcrumb and zoom buttons; `tests/media-transcript/` the 44px toggle.
+- [x] Check reflow at 320px on every site: no page is wider than the screen.
+- [ ] Card titles that are a plain link in a heading (not a stretched link): about 300 on the scanned pages, all four sites. Open question (2026-12-28): give them a 44px box too?
+- [ ] Links alone in a list in post content (markdown "Links" sections): 462 such items on govfresh.github.io, but 280 more list items have words around the link, and CSS can't tell them apart. Open question (2026-12-28): mark them in the markdown, or leave them?
+- [ ] govfresh.github.io's accessibility statement has a bare URL alone in a paragraph; Step 7's link lint covers bare URLs.
+
+Result (2026-12-28): component tests pass with `AAA=1`; check-targets passes on schemaGov and leaves only the open items above on the other three (govfresh.github.io 260, lukefretwell.github.io 42, southern-unionists 39, down from 1,105, 431 and 2,173; schemaGov from 1,756); no page wider than 320px. ramp-check on all 4 sites passes with zero failures (govfresh.github.io 31 pages, lukefretwell.github.io 16, southern-unionists 24, schemaGov 11; light and dark, phone and desktop). AAA warnings left: reading level (Step 9) and 20 "focus partly covered" on wrapped inline links (was 26), the false alarm noted under Step 3.
 
 ## Step 5: Reading layout, 1.4.8 (govfresh-ui)
 
@@ -168,7 +182,7 @@ Result (2026-12-28): component tests pass with `AAA=1`; ramp-check on all 4 site
 
 1. Step 1 (test bar) so every later step can prove itself. Built (2026-12-28).
 2. Step 1b (AA failures the new checks find). Built (2026-12-28).
-3. Step 2 (contrast). Built (2026-12-28). Step 3 (focus). Built (2026-12-28). Then Steps 4 to 6 in govfresh-ui (CSS and JS), synced to all sites.
+3. Step 2 (contrast). Built (2026-12-28). Step 3 (focus). Built (2026-12-28). Step 4 (targets). Built (2026-12-28). Then Steps 5 and 6 in govfresh-ui (CSS and JS), synced to all sites.
 4. Steps 7 and 8 (includes and lint).
 5. Step 9 (plain language), after ScanGov's Step 9 so the same tool is used.
 6. Steps 10 and 11.

@@ -63,6 +63,33 @@ with sync_playwright() as p:
         check(f"hidden at the footer ({scheme})", not pg.evaluate(SHOWN))
         pg.close()
 
+    # Target size (WCAG 2.5.5): every target is at least 44 by 44, except a
+    # link inside a sentence, which keeps its line height.
+    SMALL = """() => [...document.querySelectorAll('#targets a, #targets button, #targets select, .toc-link, #ring-btn, #ring-nav, #ring-field')]
+      .filter(e => !e.classList.contains('in-sentence') && e.getClientRects().length)
+      .map(e => [e.textContent.trim() || e.getAttribute('aria-label') || e.id, e.getBoundingClientRect()])
+      .filter(([, r]) => r.width < 43.5 || r.height < 43.5).map(([n, r]) => `${n} ${Math.round(r.width)}x${Math.round(r.height)}`)"""
+    for w in [1280, 390]:
+        pg = br.new_page(viewport={"width": w, "height": 720}, reduced_motion="reduce")
+        pg.goto(B + "index.html"); pg.wait_for_timeout(300)
+        small = pg.evaluate(SMALL)
+        check(f"targets at least 44px ({w}px wide)", not small, ", ".join(small))
+        inline = pg.evaluate("(() => { const e = document.querySelector('.in-sentence'); return [getComputedStyle(e).display, e.getBoundingClientRect().height]; })()")
+        check(f"link in a sentence left alone ({w}px wide)", inline[0] == "inline" and inline[1] < 44, inline)
+        words = pg.evaluate("document.querySelector('#targets .gf-target').innerText")
+        check(f"words in a 44px link keep their spaces ({w}px wide)", words == "A link alone on its line", repr(words))
+        hidden = pg.evaluate("(() => { const r = document.querySelector('.visually-hidden-focusable').getBoundingClientRect(); return [r.width, r.height]; })()")
+        check(f"hidden skip link stays 1px ({w}px wide)", max(hidden) <= 1, hidden)
+        if w == 390:
+            wide = pg.evaluate("document.documentElement.scrollWidth")
+            check("no sideways scroll at 390px", wide <= 390, wide)
+        pg.close()
+    pg = br.new_page(viewport={"width": 320, "height": 640}, reduced_motion="reduce")
+    pg.goto(B + "index.html"); pg.wait_for_timeout(300)
+    wide = pg.evaluate("document.documentElement.scrollWidth")
+    check("no sideways scroll at 320px", wide <= 320, wide)
+    pg.close()
+
     # Skip link moves focus into main, even with no link right after it.
     # Reduced motion turns off Bootstrap's smooth scrolling, so focus scrolls
     # at once, as in ramp-check.

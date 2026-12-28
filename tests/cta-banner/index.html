@@ -31,6 +31,20 @@
     <ul class="nav"><li class="nav-item"><a class="nav-link" href="#one" id="ring-nav">A nav link</a></li></ul>
     <p><label for="ring-field" class="form-label">A field</label> <input id="ring-field" class="form-control" type="text"></p>
     <div id="tall-box" class="table-responsive" tabindex="0" style="height: 150vh"><table class="table"><caption>A scrolling table taller than the screen</caption><tr><th scope="row">Row</th><td>Value</td></tr></table></div>
+    <section id="targets" aria-labelledby="targets-h">
+      <h2 id="targets-h">Targets</h2>
+      <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="#one">Up</a></li><li class="breadcrumb-item active" aria-current="page">Here</li></ol></nav>
+      <ul class="footer-nav"><li><a href="#one">About</a></li><li><a href="#one">CV</a></li></ul>
+      <nav aria-label="Pages"><ul class="pagination"><li class="page-item"><a class="page-link" href="#one">1</a></li><li class="page-item"><a class="page-link" href="#two">2</a></li></ul></nav>
+      <div class="share d-flex gap-3"><span>Share:</span><a href="#one">in</a><button type="button" class="share-copy-btn" aria-label="Copy link">⧉</button></div>
+      <button type="button" class="btn-close" aria-label="Close"></button>
+      <ul class="dropdown-menu show position-static"><li><a class="dropdown-item" href="#one">A dropdown item</a></li></ul>
+      <p><label for="target-select" class="form-label">A select</label> <select id="target-select" class="form-select"><option>One</option></select></p>
+      <table class="table"><caption>Links alone in cells</caption><tr><th scope="row"><a href="#one">Name</a></th><td><a href="#two">B</a></td><td><time datetime="1864-05-04"><a href="#one">May 4, 1864</a></time></td></tr></table>
+      <p><a class="gf-target" href="#one">A link <mark>alone</mark> on its line</a></p>
+      <ul class="gf-targets"><li><a href="#one">Person</a>, <a href="#two">Place</a></li></ul>
+      <p>A sentence with <a href="#one" class="in-sentence">a link inside it</a> stays as it is.</p>
+    </section>
     <div class="row toc-layout">
       <div class="col">
         <h2 id="s1">Section 1</h2><p style="height: 60vh">Long text.</p>

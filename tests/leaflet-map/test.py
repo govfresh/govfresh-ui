@@ -79,7 +79,9 @@ with sync_playwright() as p:
         bg, fg = pg.evaluate(BADGE)
         check(f"badge glyph shows on a phone ({scheme})", bg != fg, f"{bg} / {fg}")
         crumb = pg.evaluate("document.querySelector('.breadcrumb-item a').getBoundingClientRect().height")
-        check(f"breadcrumb link at least 24px tall ({scheme})", crumb >= 24, crumb)
+        check(f"breadcrumb link at least 44px tall ({scheme})", crumb >= 44, crumb)
+        zoom = pg.evaluate("Math.min(...[...document.querySelectorAll('.leaflet-bar a')].flatMap(a => { const r = a.getBoundingClientRect(); return [r.width, r.height]; }))")
+        check(f"zoom buttons at least 44px ({scheme})", zoom >= 44, zoom)
         # Every pin takes focus; one outside the map pans into view first.
         # Zoom in so some pins fall outside the map.
         for _ in range(3):
