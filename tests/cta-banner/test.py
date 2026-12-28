@@ -76,6 +76,8 @@ with sync_playwright() as p:
         check(f"targets at least 44px ({w}px wide)", not small, ", ".join(small))
         inline = pg.evaluate("(() => { const e = document.querySelector('.in-sentence'); return [getComputedStyle(e).display, e.getBoundingClientRect().height]; })()")
         check(f"link in a sentence left alone ({w}px wide)", inline[0] == "inline" and inline[1] < 44, inline)
+        card = pg.evaluate("getComputedStyle(document.querySelector('.card h2 > a.card-link')).display")
+        check(f"card title in a card stays inline; the card is the target ({w}px wide)", card == "inline", card)
         words = pg.evaluate("document.querySelector('#targets .gf-target').innerText")
         check(f"words in a 44px link keep their spaces ({w}px wide)", words == "A link alone on its line", repr(words))
         hidden = pg.evaluate("(() => { const r = document.querySelector('.visually-hidden-focusable').getBoundingClientRect(); return [r.width, r.height]; })()")

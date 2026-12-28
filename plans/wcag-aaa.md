@@ -109,7 +109,7 @@ Result (2026-12-28): component tests pass with `AAA=1`; ramp-check on all 4 site
 
 ## Step 4: Targets, 2.5.5 (govfresh-ui)
 
-Built on the `wcag-aaa-targets` branches in govfresh-ui and all four sites (2026-12-28), on top of `wcag-aaa-focus`; not yet merged.
+Built on the `wcag-aaa-targets` branches (merged 2026-12-28), then finished on the `wcag-aaa-targets-2` branches in govfresh-ui and all four sites (2026-12-28); not yet merged.
 
 - [x] 44px for buttons, nav links and the brand link, pagination, fields and selects, checkboxes (label row), close buttons, dropdown items, accordion buttons, breadcrumb links, footer links, share buttons, social icon links, map zoom and popup close buttons, the table of contents, link lists, search results, contact lines, timeline titles and dates, and a link alone in a table cell. All in the "Target size" section at the end of `gf-components.css`. The search box already was.
 - [x] The 24px floor is `:where(a, button)`, with its exceptions (card children, stretched links, hidden text and the hidden skip link) in a second `:where()` rule, all at zero specificity so the 44px rules win. A `:not()` inside `:where()` would be simpler, but PurgeCSS on lukefretwell.github.io drops that rule.
@@ -121,11 +121,13 @@ Built on the `wcag-aaa-targets` branches in govfresh-ui and all four sites (2026
 - [x] `scripts/check-targets.mjs`: run from a site with `serve:a11y` up. Lists every target under 44px except a link in a run of text and map pins (the list of places is the equivalent), at phone and desktop width, and any page wider than 320px. ramp-check doesn't test 2.5.5.
 - [x] Browser tests: `tests/cta-banner/` checks 44px on every kind of target, that a link in a sentence stays inline, that words in a 44px link keep their spaces, that the hidden skip link stays 1px, and no sideways scroll at 390 and 320px; `tests/leaflet-map/` the 44px breadcrumb and zoom buttons; `tests/media-transcript/` the 44px toggle.
 - [x] Check reflow at 320px on every site: no page is wider than the screen.
-- [ ] Card titles that are a plain link in a heading (not a stretched link): about 300 on the scanned pages, all four sites. Open question (2026-12-28): give them a 44px box too?
-- [ ] Links alone in a list in post content (markdown "Links" sections): 462 such items on govfresh.github.io, but 280 more list items have words around the link, and CSS can't tell them apart. Open question (2026-12-28): mark them in the markdown, or leave them?
-- [ ] govfresh.github.io's accessibility statement has a bare URL alone in a paragraph; Step 7's link lint covers bare URLs.
+- [x] Card titles: a `.card-link` inside a `.card` already lays an `::after` over the whole card, so the card is the target (check-targets now measures any such overlay, not only `.stretched-link`). A card title link in a heading outside a card (govfresh.github.io's feed items and home feature) gets the 44px box; inside a card it stays inline, so cards don't grow.
+- [x] Post content on govfresh.github.io: `{: .gf-targets}` under the 101 markdown lists whose items are all only a link (51 files; 99 lists publish, 2 are in an unpublished draft), `{: .gf-target}` on the 48 link-only items inside lists that also have sentences, and on 12 links alone in a paragraph. Lists with words around a link are left alone.
+- [x] The pager's current page uses the theme primary with page-colored text (light 7.6:1, dark 7.7:1); Bootstrap's `#0d6efd` with white was 4.5:1.
+- [x] 44px text links line up on their first line (`baseline-source: first`), so a list bullet stays by the start of a link that wraps.
+- [x] The bare URL alone in a paragraph on the accessibility statement is now a 44px target; Step 7's link lint still covers bare URLs as link text.
 
-Result (2026-12-28): component tests pass with `AAA=1`; check-targets passes on schemaGov and leaves only the open items above on the other three (govfresh.github.io 260, lukefretwell.github.io 42, southern-unionists 39, down from 1,105, 431 and 2,173; schemaGov from 1,756); no page wider than 320px. ramp-check on all 4 sites passes with zero failures (govfresh.github.io 31 pages, lukefretwell.github.io 16, southern-unionists 24, schemaGov 11; light and dark, phone and desktop). AAA warnings left: reading level (Step 9) and 20 "focus partly covered" on wrapped inline links (was 26), the false alarm noted under Step 3.
+Result (2026-12-28): component tests pass with `AAA=1` (212 checks); check-targets passes on all 4 sites (was govfresh.github.io 1,105 targets under 44px, lukefretwell.github.io 431, southern-unionists 2,173, schemaGov 1,756); no page wider than 320px. ramp-check on all 4 sites passes with zero failures (govfresh.github.io 31 pages, lukefretwell.github.io 16, southern-unionists 24, schemaGov 11; light and dark, phone and desktop). AAA warnings left: reading level (Step 9) and 16 "focus partly covered" on wrapped inline links (was 26), the false alarm noted under Step 3.
 
 ## Step 5: Reading layout, 1.4.8 (govfresh-ui)
 

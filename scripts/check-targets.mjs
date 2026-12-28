@@ -15,8 +15,8 @@
 //   table under the map.
 // A box focusable only to scroll it (a code block with tabindex) is not a
 // pointer target, so it is not checked.
-// A stretched-link card is measured as the whole card, since the card is
-// what takes the click. Checked at phone (390) and desktop (1280) widths,
+// A stretched link is measured as the box its ::after covers (the whole
+// card), since that is what takes the click. Checked at phone (390) and desktop (1280) widths,
 // light theme; the 320px pass reports any page wider than the screen.
 // Exit 1 on any problem.
 
@@ -88,9 +88,12 @@ function measure(min) {
       box = { left, top, right: Math.max(box.right, c.right), bottom: Math.max(box.bottom, c.bottom) };
       box.width = box.right - left; box.height = box.bottom - top;
     }
-    if (el.classList.contains('stretched-link')) {
-      const card = el.closest('.card, .position-relative');
-      if (card) box = card.getBoundingClientRect();
+    // A stretched link (.stretched-link, or .card-link in a card) lays an
+    // ::after over its nearest positioned ancestor: that box takes the click.
+    const after = getComputedStyle(el, '::after');
+    if (after.content !== 'none' && after.position === 'absolute' && el.offsetParent) {
+      const cover = el.offsetParent.getBoundingClientRect();
+      if (cover.width * cover.height > box.width * box.height) box = cover;
     }
     // A checkbox or radio is pressed through its label too.
     if (el.matches('input[type="checkbox"], input[type="radio"]') && el.labels?.length) {
