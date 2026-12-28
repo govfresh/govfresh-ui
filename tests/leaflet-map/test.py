@@ -30,8 +30,14 @@ def load(pg):
     pg.route("https://tile.openstreetmap.org/**", lambda r: r.abort())
     pg.goto(B + "index.html"); pg.wait_for_selector(".leaflet-marker-icon"); pg.wait_for_timeout(300)
 
-BADGE = """() => { const b = document.querySelector('.gf-map-badge'), i = b.querySelector('i');
+BADGE = """() => { const b = document.querySelector('.gf-map-badge:not(.gf-map-group)'), i = b.querySelector('i');
   return [getComputedStyle(b).backgroundColor, getComputedStyle(i).color]; }"""
+GROUP = """() => { const b = document.querySelector('.gf-map-group');
+  return [getComputedStyle(b).backgroundColor, getComputedStyle(b.querySelector('span')).color]; }"""
+# Smallest distance between the centres of any two pins or groups on screen.
+GAP = """() => { const c = [...document.querySelectorAll('.leaflet-marker-icon')].map(e => e.getBoundingClientRect()).map(r => [r.x + r.width / 2, r.y + r.height / 2]);
+  let m = Infinity; c.forEach((a, i) => c.slice(i + 1).forEach(b => m = Math.min(m, Math.hypot(a[0] - b[0], a[1] - b[1])))); return m; }"""
+GROUPS = "[...document.querySelectorAll('.gf-map-group')].map(g => g.getAttribute('aria-label'))"
 
 with sync_playwright() as p:
     br = p.chromium.launch(channel="chrome")
@@ -44,6 +50,12 @@ with sync_playwright() as p:
         bg, fg = pg.evaluate(BADGE)
         check(f"badge glyph shows on its circle ({scheme})", bg != fg, f"{bg} / {fg}")
         check(f"no touch hint on desktop ({scheme})", pg.locator(".gf-map-hint").count() == 0)
+        gap = pg.evaluate(GAP)
+        check(f"no two pins overlap ({scheme})", gap >= 32, gap)
+        groups = pg.evaluate(GROUPS)
+        check(f"close pins grouped ({scheme})", "2 places: Spartanburg, Greenville" in groups and "2 places: Columbia courthouse, Columbia jail" in groups, groups)
+        bg, fg = pg.evaluate(GROUP)
+        check(f"group count shows on its circle ({scheme})", bg != fg, f"{bg} / {fg}")
         check(f"breadcrumb shows on desktop ({scheme})", pg.locator(".breadcrumb").is_visible())
         axe(pg, f"desktop {scheme}")
         pg.locator(".gf-map .accordion-button").click(); pg.wait_for_timeout(500)
@@ -90,6 +102,24 @@ with sync_playwright() as p:
     joined = " | ".join(seen)
     check("Tab reaches the breadcrumb first", "breadcrumb" in pg.evaluate("document.querySelector('.breadcrumb-item a').closest('.breadcrumb').className") and seen[0] == "A", joined)
     check("Tab reaches zoom, markers and the list", "leaflet-control-zoom-in" in joined and "leaflet-marker-icon" in joined and "accordion-button" in joined, joined)
+
+    # Enter on a group zooms in until its pins split, and focus lands on one
+    # of them, not lost.
+    pg.locator('.gf-map-group[aria-label^="2 places: Spartanburg"]').focus()
+    pg.keyboard.press("Enter"); pg.wait_for_timeout(800)
+    groups = pg.evaluate(GROUPS)
+    check("Enter on a group splits it", not any(g.startswith("2 places: Spartanburg") for g in groups), groups)
+    focused = pg.evaluate("document.activeElement.getAttribute('title')")
+    check("focus moves to a pin from the group", focused in ("Spartanburg", "Greenville"), focused)
+    gap = pg.evaluate(GAP)
+    check("no two pins overlap after zooming in", gap >= 32, gap)
+
+    # Pins at one spot can't be split by zooming: the group lists them.
+    pg.goto(B + "index.html"); pg.wait_for_selector(".leaflet-marker-icon"); pg.wait_for_timeout(300)
+    pg.locator('.gf-map-group[aria-label^="2 places: Columbia"]').click(); pg.wait_for_timeout(400)
+    text = pg.locator(".leaflet-popup-content").inner_text() if pg.locator(".leaflet-popup-content").count() else ""
+    check("same-spot group lists both places", "Columbia courthouse" in text and "Columbia jail" in text, text)
+    axe(pg, "same-spot popup open")
 
     # High contrast: badge keeps a visible edge and glyph.
     pg.emulate_media(forced_colors="active"); pg.wait_for_timeout(200)

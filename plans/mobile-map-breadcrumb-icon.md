@@ -57,4 +57,4 @@ Four fixes found on Southern Unionists. Three live in govfresh-ui and go to ever
 
 ## Status
 
-Built 2026-12-28. Open item: map pins that overlap where places are close together fail axe's target-size check on the Southern Unionists map and unit pages. This was already the case before this work. The list of places under each map is the full-size equivalent.
+Built 2026-12-28. Pins that would overlap now show as one numbered badge: activating it zooms in until they split, or lists them in a popup when they share one spot. axe passes on the Southern Unionists map, unit and profile pages.

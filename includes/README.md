@@ -72,7 +72,7 @@ A card column for a gallery. It takes explicit params, so a site maps its own fi
 
 ## `leaflet-map.html`
 
-A map with markers and popups. Param: `data`, a JSON string built by the site (shape documented at the top of the file). On touch screens a one-finger swipe scrolls the page, not the map (pinch to zoom or move it), and a short hint says so. Below the map it adds a "List of places" toggle with the same content as the pins. No inline script: the data sits in an `application/json` block and `js/leaflet-map.js` reads it. A site with a map also copies `vendor/leaflet/` (see `SYNCING.md`) and allows `https:` images in its CSP for the OpenStreetMap tiles.
+A map with markers and popups. Param: `data`, a JSON string built by the site (shape documented at the top of the file). On touch screens a one-finger swipe scrolls the page, not the map (pinch to zoom or move it), and a short hint says so. Pins too close together to tap apart show as one numbered badge, which zooms in to split them (or lists them in a popup if they share one spot). Below the map it adds a "List of places" toggle with the same content as the pins. No inline script: the data sits in an `application/json` block and `js/leaflet-map.js` reads it. A site with a map also copies `vendor/leaflet/` (see `SYNCING.md`) and allows `https:` images in its CSP for the OpenStreetMap tiles.
 
 ## `site-search.html`
 
