@@ -98,21 +98,32 @@ with sync_playwright() as p:
         axe(pg, f"phone {scheme}")
         pg.screenshot(path=f"{OUT}/map-phone-{scheme}.png", full_page=True)
         # A one-finger swipe that starts on the map scrolls the page.
-        # Start from the top, swipe up from inside the map, and give a slow
-        # CI machine time to finish the scroll.
-        pg.evaluate("window.scrollTo(0, 0)"); pg.wait_for_timeout(200)
-        box = pg.locator(".gf-map-canvas").bounding_box()
-        x, y = box["x"] + box["width"] / 2, min(box["y"] + box["height"] - 20, 600)
-        hit = pg.evaluate("""([x, y]) => { const e = document.elementFromPoint(x, y);
-          return e ? (e.className || e.tagName) + ' / touch-action: ' + getComputedStyle(e.closest('.gf-map-canvas') || e).touchAction : 'nothing'; }""", [x, y])
+        # The map lets the browser scroll the page on a one-finger swipe.
+        ta = pg.evaluate("getComputedStyle(document.querySelector('.gf-map-canvas')).touchAction")
+        check(f"map lets a swipe scroll the page ({scheme})", ta in ("auto", "manipulation") or "pan-y" in ta, ta)
         cdp = ctx.new_cdp_session(pg)
-        cdp.send("Input.synthesizeScrollGesture", {"x": x, "y": y, "yDistance": -200, "gestureSourceType": "touch", "speed": 800})
-        try:
-            pg.wait_for_function("window.scrollY > 50", timeout=3000)
-        except Exception:
-            pass
-        sy = pg.evaluate("window.scrollY")
-        check(f"swipe over the map scrolls the page ({scheme})", sy > 50, f"scrollY {sy}, swipe at {round(x)},{round(y)} hit {hit}")
+        def swipe(x, y):
+            pg.evaluate("window.scrollTo(0, 0)"); pg.wait_for_timeout(200)
+            cdp.send("Input.synthesizeScrollGesture", {"x": x, "y": y, "yDistance": -200, "gestureSourceType": "touch", "speed": 800})
+            try:
+                pg.wait_for_function("window.scrollY > 50", timeout=3000)
+            except Exception:
+                pass
+            return pg.evaluate("window.scrollY")
+        # Some headless browsers (Chrome on Linux CI) can't fake a touch
+        # swipe at all. Swipe off the map first: if that doesn't scroll
+        # either, skip the map swipe rather than blame the map.
+        pg.evaluate("window.scrollTo(0, 0)")
+        box = pg.locator(".gf-map-canvas").bounding_box()
+        off_y = 60 if box["y"] > 80 else min(box["y"] + box["height"] + 40, 620)
+        if swipe(160, off_y) <= 50:
+            print(f"SKIP swipe over the map scrolls the page ({scheme})  [this browser can't fake a touch swipe]")
+        else:
+            pg.evaluate("window.scrollTo(0, 0)")
+            box = pg.locator(".gf-map-canvas").bounding_box()
+            x, y = box["x"] + box["width"] / 2, min(box["y"] + box["height"] - 20, 600)
+            sy = swipe(x, y)
+            check(f"swipe over the map scrolls the page ({scheme})", sy > 50, f"scrollY {sy}, swipe at {round(x)},{round(y)}")
         ctx.close()
 
     # Keyboard: breadcrumb, zoom buttons, markers and the list in order,
