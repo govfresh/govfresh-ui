@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Map test</title>
+<script src="/js/theme.js"></script>
+<link rel="stylesheet" href="/vendor/bootstrap.min.css">
+<link rel="stylesheet" href="/theme/gf-theme.css">
+<link rel="stylesheet" href="/theme/gf-components.css">
+<link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+</head>
+<body>
+<!-- Test page for includes/leaflet-map.html and includes/breadcrumb.html.
+     Serve govfresh-ui's root (python3 -m http.server 8095) and open
+     /tests/leaflet-map/. The markup below is what the includes draw. -->
+<div class="breadcrumb-bar container">
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="#">Units and organizations of the Union army</a></li>
+    </ol>
+  </nav>
+</div>
+<main class="container pb-4">
+<h1>Map test</h1>
+<p>Text above the map.</p>
+<div class="gf-map">
+  <div class="gf-map-canvas"></div>
+  <script type="application/json">{
+    "center": [34.5, -82.6], "zoom": 7,
+    "icons": { "star": { "html": "fa-solid fa-star", "size": [32, 32], "anchor": [16, 16], "popupAnchor": [0, -14] } },
+    "markers": [
+      { "lat": 34.5, "lng": -82.6, "icon": "star", "title": "Anderson", "meta": "1862", "directions": true, "path": true },
+      { "lat": 34.9, "lng": -82.0, "icon": "star", "title": "Spartanburg", "text": "A note.", "path": true }
+    ]
+  }</script>
+</div>
+<p style="height: 120vh">Text below the map.</p>
+</main>
+<script src="/vendor/bootstrap.bundle.min.js" defer></script>
+<script src="/vendor/leaflet/leaflet.js" defer></script>
+<script src="/js/leaflet-map.js" defer></script>
+</body>
+</html>

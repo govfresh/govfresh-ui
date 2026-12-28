@@ -37,8 +37,15 @@
 
   function build(wrapper) {
     var data = JSON.parse(wrapper.querySelector('script[type="application/json"]').textContent);
-    var map = L.map(wrapper.querySelector('.gf-map-canvas'), { scrollWheelZoom: false })
+    // On a touch screen a one-finger swipe scrolls the page, not the map;
+    // pinching zooms and moves it.
+    var touch = L.Browser.mobile || L.Browser.touch && window.matchMedia('(pointer: coarse)').matches;
+    var map = L.map(wrapper.querySelector('.gf-map-canvas'), { scrollWheelZoom: false, dragging: !touch })
       .setView(data.center, data.zoom || 7);
+    if (touch) {
+      var hint = el('p', 'Pinch to zoom or move the map.', 'gf-map-hint');
+      wrapper.insertBefore(hint, wrapper.querySelector('.gf-map-canvas').nextSibling);
+    }
 
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
