@@ -11,7 +11,12 @@
 // as it does in the browser (`:root` still matches under data-bs-theme=dark).
 //
 // Below AA always fails. Below AAA warns, unless --aaa is passed, then it
-// fails too (plans/wcag-aaa.md, Step 2 turns it on).
+// fails too. `npm run lint` passes --aaa (plans/wcag-aaa.md, Step 2).
+//
+// Badge fills (.text-bg-*) are checked only against the text on them: the
+// words carry the meaning, so the fill's edge against the page is not a
+// 1.4.11 boundary, and a dark fill under white text cannot also stand out
+// 3:1 from a dark page.
 // Run: node scripts/check-contrast.js [--aaa]
 
 import { readFileSync } from 'node:fs';
@@ -34,13 +39,22 @@ const TEXT = [
   ['--bs-link-hover-color', '--bs-body-bg'],
   ['--site-link-visited', '--bs-body-bg'],
   ['--bs-secondary-color', '--bs-body-bg'],
+  ['--bs-secondary-color', '--bs-secondary-bg'],
   ['--bs-secondary-color', '--bs-tertiary-bg'],
+  ['--bs-tertiary-color', '--bs-body-bg'], // .text-body-tertiary
+  ['--site-link-visited', '--bs-tertiary-bg'],
+  ['--bs-body-bg', '--bs-primary'], // page-colored text on a primary fill
   ['--bs-code-color', '--bs-body-bg'],
   ['#ffffff', '--bs-secondary'], // .text-bg-secondary badges (role.html, photo-card.html)
+  ['#ffffff', '--bs-success'], // .text-bg-success badges (schemaGov, southern-unionists)
+  ['#ffffff', '--bs-danger'], // .text-bg-danger
+  ['#000000', '--bs-warning'], // .text-bg-warning (southern-unionists license-status.html)
+  ['#000000', '--bs-light'], // .text-bg-light (govfresh latest.html)
   ['--bs-highlight-color', '--bs-highlight-bg'],
   ['--bs-form-valid-color', '--bs-body-bg'],
   ['--bs-form-invalid-color', '--bs-body-bg'],
-  ...['primary', 'secondary', 'success', 'info', 'warning', 'danger'].map((k) => [`--bs-${k}-text-emphasis`, `--bs-${k}-bg-subtle`]),
+  ...['primary', 'secondary', 'success', 'info', 'warning', 'danger', 'light', 'dark'].map((k) => [`--bs-${k}-text-emphasis`, `--bs-${k}-bg-subtle`]), // alerts
+  ...['primary', 'secondary', 'success', 'info', 'warning', 'danger'].map((k) => [`--bs-${k}-text-emphasis`, '--bs-body-bg']), // .text-*-emphasis
   ...['comment', 'keyword', 'literal', 'name', 'operator', 'punctuation', 'generic-inserted', 'number', 'string', 'string-affix', 'class-function', 'builtin', 'type'].map((k) => [`--code-${k}`, '--code-bg']),
   ['--code-error', '--code-error-bg'],
 ];

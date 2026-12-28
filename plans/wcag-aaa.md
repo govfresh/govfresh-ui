@@ -77,15 +77,20 @@ Result of the last full run (2026-12-28): all 4 sites pass AA with zero failures
 
 ## Step 2: Color and contrast, 1.4.6 (govfresh-ui, then sync)
 
-- [ ] Light link and primary: darken `#0050d8` to about `#0049c6` (7.59 on white). Check it on Bootstrap's light secondary background too. `-rgb`, hover and focus tokens match.
-- [ ] Light visited: about `#5135c4` (7.91).
-- [ ] Light secondary: about `#4f555d` (7.53).
-- [ ] Dark link and primary: about `#7ab0ee` (7.68 on `#1a1a1a`); dark text on the dark primary button (7.68).
-- [ ] Dark visited: about `#b0a6f8` (8.0).
-- [ ] Code `#678cb1`: about `#85a6c7` (8.28 on black).
-- [ ] Set Bootstrap's own secondary, tertiary, danger, success and warning text and fill tokens to pass 7:1 for text and 3:1 against the page, in both themes.
-- [ ] Find every place a chart, map or badge color is used as text; fills and strokes only need 3:1.
-- [ ] Add each pair to `check-contrast.js`. Sync `gf-theme.css` to every site.
+Built on the `wcag-aaa-contrast` branches in govfresh-ui and all four sites (2026-12-28); not yet merged.
+
+- [x] Light link and primary: `#0049c6` (7.59 on white). Bootstrap's light `--bs-secondary-bg` `#e9ecef` left it at 6.40, so that background is now `#f7f7f7` (7.08). `-rgb`, hover and focus tokens match.
+- [x] Light visited: `#5135c4` (7.91).
+- [x] Light secondary: `#4f555d` (7.53).
+- [x] Dark link and primary: `#7ab0ee` (7.68 on `#1a1a1a`, 7.11 and 7.36 on the dark shaded backgrounds); page-colored text on the dark primary (7.68).
+- [x] Dark visited: `#b0a6f8` (8.0).
+- [x] Code `#678cb1`: `#85a6c7` (8.28 on black).
+- [x] Bootstrap tokens set in gf-theme.css: muted (tertiary) text, inline code (light `#a3195b`, dark `#e98fbc`), form messages, dark highlight text, light `.alert-dark` text, dark danger emphasis text, and the secondary, success and danger fills that `.text-bg-*` badges put white text on (`#4f555d`, `#11613b`, `#9f2632`, 7.3 to 7.5). Badge fills are checked only against their own text: the words carry the meaning, so the fill edge is not a 1.4.11 boundary, and a dark fill under white text can't also stand 3:1 off a dark page.
+- [x] Chart, map and badge colors used as text: the bar chart reads the body color; map controls, credit line and popups now use page colors in both themes (Leaflet's `#0078a8` credit link and `#757575` close button were below 7:1 in light); search match highlights draw the matched words in body text color (link blue on its own tint can't reach 7:1 while the tint still shows); Bootstrap's `.nav-pills` active fill (`#0d6efd`, 4.5:1) now uses the theme primary with page-colored text.
+- [x] Every pair is in `check-contrast.js` (112 pairs, light and dark), and `npm run lint` runs it with `--aaa`. `gf-theme.css` and `gf-components.css` synced to every site.
+- [x] govfresh.github.io only: DM answer bubbles `#f8f9fa` light and `#212121` dark (link 7.2 and 7.1).
+
+Result (2026-12-28): component tests pass with `AAA=1`; ramp-check on all 4 sites has zero failures and no enhanced-contrast warnings (govfresh.github.io 31 pages, lukefretwell.github.io 16, southern-unionists 24, schemaGov 11; light and dark, phone and desktop). AAA warnings left are for later steps: thin focus rings (Step 3), focus partly covered (Step 3) and reading level (Step 9).
 
 ## Step 3: Focus, 2.4.12 and 2.4.13 (govfresh-ui)
 
@@ -154,7 +159,7 @@ Result of the last full run (2026-12-28): all 4 sites pass AA with zero failures
 
 1. Step 1 (test bar) so every later step can prove itself. Built (2026-12-28).
 2. Step 1b (AA failures the new checks find). Built (2026-12-28).
-3. Steps 2 to 6 in govfresh-ui (CSS and JS), one PR, synced to all sites.
+3. Step 2 (contrast). Built (2026-12-28). Then Steps 3 to 6 in govfresh-ui (CSS and JS), synced to all sites.
 4. Steps 7 and 8 (includes and lint).
 5. Step 9 (plain language), after ScanGov's Step 9 so the same tool is used.
 6. Steps 10 and 11.

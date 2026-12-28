@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Shared GovFresh theme. Lint and browser tests only; nothing here is published.",
   "scripts": {
-    "lint:contrast": "node scripts/check-contrast.js",
+    "lint:contrast": "node scripts/check-contrast.js --aaa",
     "lint:css": "node scripts/check-css.js",
     "lint": "npm run lint:contrast && npm run lint:css",
     "test:components": "bash scripts/test-components.sh",
