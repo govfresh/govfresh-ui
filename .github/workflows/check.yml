@@ -1,0 +1,44 @@
+name: Check
+
+# govfresh-ui's own checks: color token contrast (fails below AA, warns
+# below AAA), no justified text, and the component browser tests (axe AA
+# blocks, AAA warns). See plans/wcag-aaa.md.
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+
+      - name: Install
+        run: npm ci
+
+      - name: Color contrast of the theme tokens
+        run: npm run lint:contrast
+
+      - name: No justified text (WCAG AAA 1.4.8)
+        run: npm run lint:css
+
+      - name: Setup Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install Playwright
+        run: pip install playwright
+
+      - name: Component browser tests
+        run: npm run test:components

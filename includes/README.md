@@ -181,3 +181,13 @@ A closed "Transcript" accordion under a video or audio player, the same as ScanG
 ```
 
 Clean up raw captions or speech-to-text with the `transcript-cleanup` skill. A working example and browser test is `tests/media-transcript/`.
+
+## `youtube.html`
+
+A YouTube video that loads only when someone presses play, the same as ScanGov's. The page shows YouTube's poster image and one button named "Play: title"; YouTube's frame, cookies and player script load after the press. Accessibility scans see that one button, not YouTube's player internals (which fail WCAG checks no site can fix). Params: `id` (the YouTube video id), `title` and an optional `class` for the wrapper. A site that uses it also copies `vendor/lite-yt-embed/` (see `SYNCING.md`) and allows `https://www.youtube-nocookie.com` in `frame-src` and `https:` images in its CSP.
+
+```liquid
+{% include youtube.html id=page.video title=page.title class="ratio ratio-16x9 mb-4 border" %}
+```
+
+A working example and browser test is `tests/youtube/`.

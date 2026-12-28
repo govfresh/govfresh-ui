@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YouTube test</title>
+<script src="/js/theme.js"></script>
+<link rel="stylesheet" href="/vendor/bootstrap.min.css">
+<link rel="stylesheet" href="/theme/gf-theme.css">
+<link rel="stylesheet" href="/theme/gf-components.css">
+<link rel="stylesheet" href="/vendor/lite-yt-embed/lite-yt-embed.css">
+</head>
+<body>
+<main class="container py-4">
+<!-- Test page for includes/youtube.html. Serve govfresh-ui's root
+     (python3 -m http.server 8095) and open /tests/youtube/. The markup below
+     is what the include draws, once in a 16:9 box and once on its own. -->
+<h1>YouTube test</h1>
+<div class="ratio ratio-16x9 mb-4 border"><lite-youtube videoid="si9iqF5uTFk" playlabel="Play: Grace Hopper at the National Security Agency, 1982" params="modestbranding=1&amp;rel=0"></lite-youtube></div>
+<div class="mb-4"><lite-youtube videoid="Zloom4KMtzQ" playlabel="Play: Mikey Dickerson at Creative Bureaucracy Festival" params="modestbranding=1&amp;rel=0"></lite-youtube></div>
+<p><a href="#after">A link after the videos</a></p>
+</main>
+<script type="module" src="/vendor/lite-yt-embed/lite-yt-embed.js"></script>
+</body>
+</html>
