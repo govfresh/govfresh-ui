@@ -1,6 +1,7 @@
 # Browser tests for includes/cta-banner.html and js/cta-banner.js, and the
 # focus fixes around them: the skip link's main target, the capped sticky
-# table of contents and focused stretched-link cards.
+# table of contents, focused stretched-link cards, and the 3px focus ring
+# (plans/wcag-aaa.md Step 3, AAA 2.4.12 and 2.4.13).
 #
 # Needs Python Playwright (pip install playwright), Google Chrome and a copy
 # of axe-core (npm install, or AXE=/path/to/axe.min.js). Serve govfresh-ui's
@@ -83,7 +84,7 @@ with sync_playwright() as p:
     check("focused card shows a ring", card == "solid", card)
 
     # Sticky TOC: fits above the banner, and its last link is never covered.
-    pg.evaluate("window.scrollTo(0, window.innerHeight)"); pg.wait_for_timeout(300)
+    pg.evaluate("window.scrollTo(0, document.getElementById('s2').offsetTop)"); pg.wait_for_timeout(300)
     h = pg.evaluate("document.getElementById('toc').getBoundingClientRect().bottom")
     top = pg.evaluate("document.getElementById('cta-banner').getBoundingClientRect().top")
     check("TOC stops above the banner", h <= top, (h, top))
@@ -97,6 +98,40 @@ with sync_playwright() as p:
     covered = pg.evaluate("""() => { document.querySelector('footer a').focus(); const e = document.activeElement, r = e.getBoundingClientRect();
       const t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !t || (t !== e && !e.contains(t)); }""")
     check("footer link focused from mid-page is not covered", not covered)
+
+    # Every kind of focusable gets the same 3px solid ring (2.4.13),
+    # including those Bootstrap gives a faint box shadow instead.
+    # A key press first, so focus() counts as keyboard focus (:focus-visible).
+    for sel in ["#plain-link", "#ring-btn", "#ring-nav", "#ring-field", "#tall-box", ".visually-hidden-focusable", "a.card-link"]:
+        pg.keyboard.press("Shift")
+        pg.locator(sel).first.focus()
+        if sel == "a.card-link":
+            ring = pg.evaluate("(() => { const s = getComputedStyle(document.activeElement.closest('.card')); return [s.outlineStyle, s.outlineWidth, s.boxShadow]; })()")
+            check(f"3px solid ring on the focused card", ring[0] == "solid" and ring[1] == "3px", ring)
+            continue
+        ring = pg.evaluate("(() => { const s = getComputedStyle(document.activeElement); return [s.outlineStyle, s.outlineWidth, s.boxShadow]; })()")
+        check(f"3px solid ring on {sel}", ring[0] == "solid" and ring[1] == "3px" and ring[2] == "none", ring)
+        axe(pg, f"focused {sel}") if sel in ("#ring-btn", "#ring-field") else None
+
+    # A box taller than the screen can't scroll clear of the banner, so the
+    # banner steps aside while it has focus (2.4.12): nothing covers the
+    # box's bottom edge on screen. Tab from the box still reaches the
+    # banner's button, which shows again, and it stays back once focus leaves.
+    YIELDING = "document.getElementById('cta-banner').classList.contains('is-yielding')"
+    BOTTOM_COVERED = """() => { const e = document.activeElement, r = e.getBoundingClientRect(), y = Math.min(r.bottom, innerHeight) - 4;
+      const t = document.elementFromPoint(r.x + r.width / 2, y); return !t || (t !== e && !e.contains(t)); }"""
+    pg.evaluate("window.scrollTo(0, window.innerHeight)"); pg.wait_for_timeout(300)
+    check("banner shown before the tall box takes focus", pg.evaluate(SHOWN) and not pg.evaluate(YIELDING))
+    pg.keyboard.press("Shift"); pg.locator("#tall-box").focus(); pg.wait_for_timeout(300)
+    check("banner steps aside for a tall focused box", pg.evaluate(YIELDING))
+    check("tall focused box not covered at the bottom", not pg.evaluate(BOTTOM_COVERED))
+    pg.screenshot(path=f"{OUT}/cta-tall-box.png")
+    took = pg.evaluate("(() => { const b = document.querySelector('.cta-banner-button'); b.focus(); return document.activeElement === b; })()")
+    pg.wait_for_timeout(300)
+    check("banner button can still take focus while stepping aside", took)
+    check("banner shows again when its button has focus", pg.evaluate(SHOWN) and not pg.evaluate(YIELDING))
+    pg.evaluate("document.activeElement.blur(); window.scrollTo(0, window.innerHeight)"); pg.wait_for_timeout(300)
+    check("banner comes back once focus leaves", pg.evaluate(SHOWN) and not pg.evaluate(YIELDING))
     pg.close()
     br.close()
 
