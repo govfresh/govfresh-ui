@@ -197,10 +197,20 @@ Built on the `wcag-aaa-plain-language` branches in govfresh-ui, govfresh.github.
 
 Result (2026-12-28): `npm run lint:content` has zero errors in all 3 sites; schemaGov has zero warnings. Plain language warnings left are all in archive content kept as written: govfresh.github.io 2,093 (489 reading level, 890 abbreviation, 714 glossary word), lukefretwell.github.io 18 (one 2025 post). Component tests pass with `AAA=1` (9 tests, 471 checks); `npm run lint` passes in govfresh-ui; `npm run lint:structure` has zero errors and warnings on every built page (govfresh.github.io 951, lukefretwell.github.io 40, schemaGov 581). ramp-check passes on all 3 sites with zero failures, with `/glossary/` added to each config. Its reading-level warnings left: archive pages (govfresh.github.io's sampled book, DM, research, Signal and thought pages), each site index (a list of page names) and lukefretwell.github.io's testimonials page (other people's words). The 4 "focus partly covered" warnings on govfresh.github.io and 8 on schemaGov are the wrapped-link false alarm noted under Step 3.
 
-## Step 10: Media, 1.2.8 (govfresh-ui, govfresh.github.io, lukefretwell.github.io)
+## Step 10: Media, 1.2.1, 1.2.8 (govfresh-ui, govfresh.github.io, lukefretwell.github.io)
 
-- [ ] Every audio and video embed uses `media-transcript.html` with a full transcript.
-- [ ] Lint: an embed without a transcript fails.
+Built on the `wcag-aaa-media` branches in govfresh-ui and all three sites (2026-12-28); not yet merged. lukefretwell.github.io and schemaGov have no audio or video.
+
+Decision (2026-12-28): only GovFresh's own videos and audio need transcripts: the podcast and the demo videos. Other people's videos embedded in posts and the NotebookLM research audio overviews don't get them, and old posts keep their words.
+
+- [x] Check: `scripts/check-structure.mjs` fails a player marked `data-own-media` (YouTube or Vimeo video, `<video>`, `<audio>`) with no transcript of its own on the page (rule `media`; 1.2.1 for audio, AAA 1.2.8 for video), and an own playlist, which can't have one transcript. `media-transcript.html` marks itself `data-transcript-for="<key>"` so each player is matched to its own. In a feed, a player passes when it names its transcript's address (`youtube.html transcript=`, `data-transcript-href` on `<audio>`) and the page links there. `scripts/test-structure.mjs` has 14 new samples (37 in all).
+- [x] The templates mark own media: `youtube.html own=true` (govfresh.github.io's demos through `video.html`, and the feed's demo videos), and `data-own-media` on podcast players in `audio.html` and the feed.
+- [x] `youtube.html` shows a video's transcript under the player whenever `_data/transcripts/<id>.yml` exists (`transcript_level`, default 3; `hide_transcript` for demos, which show it under the title), so a post gets a transcript from a data file alone. `audio.html` does the same for every player. The 2025-03-14 Signal post now shows its existing transcript.
+- [x] The `/latest/` feed links "Transcript" next to each podcast and demo player (44px, named for the item), to the transcript toggle on the item's page.
+- [x] Playlists: `video.html` draws a named link to a YouTube playlist ("Watch Inside Code for America on YouTube") instead of embedding it. Code for America's org page was the only one.
+- [x] All 14 podcast episodes and all 4 demo videos already had transcripts.
+
+Result (2026-12-28): `npm run lint:structure` has zero errors and warnings on every built page (govfresh.github.io 951, lukefretwell.github.io 40, schemaGov 581). Component tests pass with `AAA=1` (9 tests, 471 checks); `npm run lint` passes in govfresh-ui; ramp-check passes on govfresh.github.io with zero failures (132 page states, a Signal post with a video added), and check-targets passes (33 pages).
 
 ## Step 11: Forms, help and keyboard, 3.3.5, 3.3.6, 2.1.3 (govfresh-ui, all sites)
 
@@ -222,7 +232,7 @@ Result (2026-12-28): `npm run lint:content` has zero errors in all 3 sites; sche
 3. Step 2 (contrast). Built (2026-12-28). Step 3 (focus). Built (2026-12-28). Step 4 (targets). Built (2026-12-28). Step 5 (reading layout). Built (2026-12-28). Step 6 (motion and timing). Built (2026-12-28).
 4. Step 7 (links and context). Built (2026-12-28). Step 8 (headings and structure). Built (2026-12-28).
 5. Step 9 (plain language). Built (2026-12-28).
-6. Steps 10 and 11. Next.
+6. Step 10 (media). Built (2026-12-28). Step 11 next.
 7. Step 13.
 
 ## Done when

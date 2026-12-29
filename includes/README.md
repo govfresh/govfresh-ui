@@ -195,7 +195,7 @@ Both consumers need `_data/connect.yml`'s icon-size (`sm`/`md`/`lg`/`xl`) and ic
 
 ## `media-transcript.html`
 
-A closed "Transcript" accordion under a video or audio player, the same as ScanGov's. Params: `key` (a YouTube ID, or an audio file name without `.mp3`), `level` (heading level of the toggle, default 2; use one below the heading the player sits under) and an optional `id` for two players on one page. It reads `site.data.transcripts[key]`, so each transcript is its own `_data/transcripts/<key>.yml`: a list of paragraphs, each a string, or `speaker` and `text` for interviews. Text is escaped. Long transcripts scroll inside the box, which takes focus so keyboard users can scroll it. Draws nothing when there is no transcript.
+A closed "Transcript" accordion under a video or audio player, the same as ScanGov's. Params: `key` (a YouTube ID, or an audio file name without `.mp3`), `level` (heading level of the toggle, default 2; use one below the heading the player sits under) and an optional `id` for two players on one page. It reads `site.data.transcripts[key]`, so each transcript is its own `_data/transcripts/<key>.yml`: a list of paragraphs, each a string, or `speaker` and `text` for interviews. Text is escaped. Long transcripts scroll inside the box, which takes focus so keyboard users can scroll it. Draws nothing when there is no transcript. It marks itself `data-transcript-for="<key>"`, so `check-structure.mjs` can match each player to its own transcript (WCAG 1.2.1, AAA 1.2.8).
 
 ```liquid
 {% include media-transcript.html key=page.video %}
@@ -206,7 +206,7 @@ Clean up raw captions or speech-to-text with the `transcript-cleanup` skill. A w
 
 ## `youtube.html`
 
-A YouTube video that loads only when someone presses play, the same as ScanGov's. The page shows YouTube's poster image and one button named "Play: title"; YouTube's frame, cookies and player script load after the press. Accessibility scans see that one button, not YouTube's player internals (which fail WCAG checks no site can fix). Params: `id` (the YouTube video id), `title` and an optional `class` for the wrapper. A site that uses it also copies `vendor/lite-yt-embed/` (see `SYNCING.md`) and allows `https://www.youtube-nocookie.com` in `frame-src` and `https:` images in its CSP.
+A YouTube video that loads only when someone presses play, the same as ScanGov's. The page shows YouTube's poster image and one button named "Play: title"; YouTube's frame, cookies and player script load after the press. Accessibility scans see that one button, not YouTube's player internals (which fail WCAG checks no site can fix). Params: `id` (the YouTube video id), `title`, an optional `class` for the wrapper, and an optional `transcript`: the address of the video's transcript when it's on another page, as in a feed. The page must also link to that address; `check-structure.mjs` looks for the link. A site that uses it also copies `vendor/lite-yt-embed/` (see `SYNCING.md`) and allows `https://www.youtube-nocookie.com` in `frame-src` and `https:` images in its CSP.
 
 ```liquid
 {% include youtube.html id=page.video title=page.title class="ratio ratio-16x9 mb-4 border" %}
