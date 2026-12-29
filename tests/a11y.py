@@ -5,9 +5,8 @@
 #   axe = make_axe(check)      # check(name, ok, detail) from the test
 #   axe(pg, "desktop light")
 #
-# WCAG 2.2 A and AA findings fail the check. AAA findings (axe's wcag2aaa
-# tag: enhanced contrast, link purpose, and so on) print as WARN lines, and
-# fail too when AAA=1 is set (plans/wcag-aaa.md: each step turns its part on).
+# WCAG 2.2 A, AA and AAA findings (axe's wcag2aaa tag: enhanced contrast,
+# link purpose, and so on) all fail the check (plans/wcag-aaa.md, Step 13).
 #
 # axe.min.js comes from $AXE, or from node_modules/axe-core after `npm install`.
 import os
@@ -15,12 +14,9 @@ import os
 AA = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]
 AAA = ["wcag2aaa"]
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-STRICT = os.environ.get("AAA") == "1"
 
 RUN = """tags => axe.run(document, {runOnly: {type: 'tag', values: tags}})
   .then(r => r.violations.map(v => v.id + ': ' + v.nodes.length + ' (' + v.nodes.slice(0, 3).map(n => n.target.join(' ')).join(', ') + ')'))"""
-
-warnings = []
 
 
 def _source():
@@ -38,15 +34,6 @@ def make_axe(check):
         v = pg.evaluate(RUN, AA)
         check(f"axe AA: no violations ({label})", not v, v)
         v = pg.evaluate(RUN, AAA)
-        if STRICT:
-            check(f"axe AAA: no violations ({label})", not v, v)
-        elif v:
-            warnings.append(label)
-            print(f"WARN axe AAA ({label})  {v}")
+        check(f"axe AAA: no violations ({label})", not v, v)
 
     return axe
-
-
-def summary():
-    if warnings and not STRICT:
-        print(f"{len(warnings)} state(s) with AAA findings (warnings; AAA=1 makes them fail)")

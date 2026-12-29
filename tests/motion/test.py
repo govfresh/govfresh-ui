@@ -16,7 +16,7 @@
 import os, sys
 from playwright.sync_api import sync_playwright
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from a11y import make_axe, summary
+from a11y import make_axe
 B = sys.argv[1]
 OUT = sys.argv[2]
 fails = []
@@ -109,6 +109,5 @@ with sync_playwright() as p:
     check("banner fades when motion is allowed (test can fail)", any(float(d.strip().rstrip('s')) > 0 for d in dur.split(",")), dur)
     br.close()
 
-summary()
 print(f"\n{len(fails)} failed" if fails else "\nall passed")
 sys.exit(1 if fails else 0)

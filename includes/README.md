@@ -122,7 +122,7 @@ One short fact as a card column. Params: `text`, optional `url`, `title` and `ic
 
 ## `footer.html`
 
-No params — reads `site.data.site` (each consumer's own `_data/site.json`) for the CTA banner, feedback CTA, and ScanGov scorecard link, plus `site.data.site-index` (truthy check only, to decide whether to link `/site-index/` at all) and `site.data.nav.docs` (via `footer-nav.html`). See the top-level `README.md`'s "Footer — shared include, per-site `site.json`" section for the exact data shape and the two footguns to avoid (`page.url` exact-match, and omitting rather than blanking optional sponsor fields). Ends with `{% include js.html %}</body></html>` — `js.html` itself stays local per consumer, but the closing tags live here now, not in `js.html`, on every consumer.
+No params — reads `site.data.site` (each consumer's own `_data/site.json`) for the CTA banner, feedback CTA, and ScanGov scorecard link, plus `site.data.site-index` (truthy check only, to decide whether to link `/site-index/` at all), always a link to `/accessibility-statement/` (every site has one; it lists the WCAG AAA criteria met, not met and not applicable) and `site.data.nav.docs` (via `footer-nav.html`). See the top-level `README.md`'s "Footer — shared include, per-site `site.json`" section for the exact data shape and the two footguns to avoid (`page.url` exact-match, and omitting rather than blanking optional sponsor fields). Ends with `{% include js.html %}</body></html>` — `js.html` itself stays local per consumer, but the closing tags live here now, not in `js.html`, on every consumer.
 
 ## `cta-banner.html`
 

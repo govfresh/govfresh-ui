@@ -1,8 +1,8 @@
 name: Check
 
-# govfresh-ui's own checks: color token contrast (fails below AA, warns
-# below AAA), no justified text, and the component browser tests (axe AA
-# blocks, AAA warns). See plans/wcag-aaa.md.
+# govfresh-ui's own checks: color token contrast (fails below AAA 7:1),
+# no justified text, the content and structure lints, and the component
+# browser tests (axe A, AA and AAA all fail). See plans/wcag-aaa.md.
 
 on:
   push:
@@ -46,5 +46,5 @@ jobs:
       - name: Install Playwright
         run: pip install playwright
 
-      - name: Component browser tests
+      - name: Component browser tests (axe WCAG 2.2 AAA)
         run: npm run test:components

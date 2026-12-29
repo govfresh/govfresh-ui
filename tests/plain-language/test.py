@@ -16,7 +16,7 @@
 import os, sys
 from playwright.sync_api import sync_playwright
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from a11y import make_axe, summary
+from a11y import make_axe
 B = sys.argv[1]
 OUT = sys.argv[2]
 fails = []
@@ -63,6 +63,5 @@ with sync_playwright() as p:
     ctx.close()
     br.close()
 
-summary()
 print(f"\n{len(fails)} failed" if fails else "\nAll checks passed")
 sys.exit(1 if fails else 0)

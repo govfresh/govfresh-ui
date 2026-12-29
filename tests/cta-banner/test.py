@@ -14,7 +14,7 @@
 import os, sys
 from playwright.sync_api import sync_playwright
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from a11y import make_axe, summary
+from a11y import make_axe
 B = sys.argv[1]
 OUT = sys.argv[2]
 fails = []
@@ -162,8 +162,25 @@ with sync_playwright() as p:
     pg.evaluate("document.activeElement.blur(); window.scrollTo(0, window.innerHeight)"); pg.wait_for_timeout(300)
     check("banner comes back once focus leaves", pg.evaluate(SHOWN) and not pg.evaluate(YIELDING))
     pg.close()
+
+    # A link partly inside a sideways-scrolling box (js/theme.js): focus
+    # scrolls the box until the link and its ring are fully inside (2.4.12).
+    # Browsers leave a partly visible link where it is.
+    INSIDE = """() => { const e = document.activeElement, r = e.getBoundingClientRect();
+      const b = document.getElementById('wide-box').getBoundingClientRect();
+      return [r.left - b.left, b.right - r.right]; }"""
+    pg = br.new_page(viewport={"width": 375, "height": 812}, reduced_motion="reduce")
+    pg.goto(B + "index.html"); pg.wait_for_timeout(300)
+    pg.evaluate("(() => { const b = document.getElementById('wide-box'), a = document.getElementById('far-link'); b.scrollLeft += a.getBoundingClientRect().right - b.getBoundingClientRect().right - 30; })()")
+    check("far link starts partly cut off", pg.evaluate(INSIDE)[1] < 0, pg.evaluate(INSIDE))
+    pg.keyboard.press("Shift")
+    check("Tab reaches the far link", tab_to(pg, "#far-link", 120))
+    gap = pg.evaluate(INSIDE)
+    check("focused far link and its ring are fully inside the box", gap[0] >= 5 and gap[1] >= 5, gap)
+    pg.screenshot(path=f"{OUT}/cta-wide-box.png")
+    axe(pg, "far link in a wide box focused")
+    pg.close()
     br.close()
 
-summary()
 print(f"{len(fails)} failed")
 sys.exit(1 if fails else 0)

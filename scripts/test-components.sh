@@ -2,7 +2,7 @@
 # Runs every component browser test in tests/ against govfresh-ui's root,
 # served on port 8095. Starts the server if nothing is listening there.
 # Screenshots go to $OUT (default: a new temp folder).
-# AAA findings warn; AAA=1 makes them fail (plans/wcag-aaa.md).
+# axe A, AA and AAA findings all fail (plans/wcag-aaa.md).
 set -u
 cd "$(dirname "$0")/.."
 PORT=8095
