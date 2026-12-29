@@ -199,16 +199,18 @@ Result (2026-12-28): `npm run lint:content` has zero errors in all 3 sites; sche
 
 ## Step 10: Media, 1.2.1, 1.2.8 (govfresh-ui, govfresh.github.io, lukefretwell.github.io)
 
-In progress on the `wcag-aaa-media` branches in govfresh-ui and govfresh.github.io (2026-12-28). lukefretwell.github.io and schemaGov have no audio or video.
+Built on the `wcag-aaa-media` branches in govfresh-ui and all three sites (2026-12-28); not yet merged. lukefretwell.github.io and schemaGov have no audio or video.
 
-- [x] Check: `scripts/check-structure.mjs` fails a YouTube or Vimeo video, `<video>` or `<audio>` with no transcript of its own on the page (rule `media`; 1.2.1 for audio, AAA 1.2.8 for video), and a YouTube playlist, which can't have one transcript. `media-transcript.html` marks itself `data-transcript-for="<key>"` so each player is matched to its own. In a feed, a player passes when it names its transcript's address (`youtube.html transcript=`, `data-transcript-href` on `<audio>`) and the page links there. `scripts/test-structure.mjs` has 12 new samples (35 in all).
-- [x] `youtube.html` shows the video's transcript under the player whenever `_data/transcripts/<id>.yml` exists (`transcript_level`, default 3; `hide_transcript` for demos, which show it under the title). So a post with a video gets its transcript from a data file alone, and its words stay as written. govfresh.github.io's `video.html` uses it; the 2025-03-14 Signal post now shows its existing transcript.
-- [x] govfresh.github.io's `audio.html` shows a transcript under every player, not just podcasts (research overviews too), and the `/latest/` feed links "Transcript" next to each player whose transcript exists on the item's page (44px, named for the item).
-- [ ] Transcripts for the 19 research audio overviews (352 minutes, NotebookLM): no speech-to-text tool is installed.
-- [ ] Transcripts for 3 YouTube videos in Signal posts: Zloom4KMtzQ, si9iqF5uTFk, Furf5A8Jpbg.
-- [ ] Code for America's org page embeds a YouTube playlist.
+Decision (2026-12-28): only GovFresh's own videos and audio need transcripts: the podcast and the demo videos. Other people's videos embedded in posts and the NotebookLM research audio overviews don't get them, and old posts keep their words.
 
-Result so far (2026-12-28): `npm run lint:structure` on govfresh.github.io finds 43 errors, all the items above (19 research pages, 19 of their feed players, 3 videos, 1 playlist; was 48 before the feed and video fixes). Component tests pass with `AAA=1` (9 tests, 471 checks); `npm run lint` passes in govfresh-ui; ramp-check and check-targets pass on govfresh.github.io (33 pages, a Signal post with a video added).
+- [x] Check: `scripts/check-structure.mjs` fails a player marked `data-own-media` (YouTube or Vimeo video, `<video>`, `<audio>`) with no transcript of its own on the page (rule `media`; 1.2.1 for audio, AAA 1.2.8 for video), and an own playlist, which can't have one transcript. `media-transcript.html` marks itself `data-transcript-for="<key>"` so each player is matched to its own. In a feed, a player passes when it names its transcript's address (`youtube.html transcript=`, `data-transcript-href` on `<audio>`) and the page links there. `scripts/test-structure.mjs` has 14 new samples (37 in all).
+- [x] The templates mark own media: `youtube.html own=true` (govfresh.github.io's demos through `video.html`, and the feed's demo videos), and `data-own-media` on podcast players in `audio.html` and the feed.
+- [x] `youtube.html` shows a video's transcript under the player whenever `_data/transcripts/<id>.yml` exists (`transcript_level`, default 3; `hide_transcript` for demos, which show it under the title), so a post gets a transcript from a data file alone. `audio.html` does the same for every player. The 2025-03-14 Signal post now shows its existing transcript.
+- [x] The `/latest/` feed links "Transcript" next to each podcast and demo player (44px, named for the item), to the transcript toggle on the item's page.
+- [x] Playlists: `video.html` draws a named link to a YouTube playlist ("Watch Inside Code for America on YouTube") instead of embedding it. Code for America's org page was the only one.
+- [x] All 14 podcast episodes and all 4 demo videos already had transcripts.
+
+Result (2026-12-28): `npm run lint:structure` has zero errors and warnings on every built page (govfresh.github.io 951, lukefretwell.github.io 40, schemaGov 581). Component tests pass with `AAA=1` (9 tests, 471 checks); `npm run lint` passes in govfresh-ui; ramp-check passes on govfresh.github.io with zero failures (132 page states, a Signal post with a video added), and check-targets passes (33 pages).
 
 ## Step 11: Forms, help and keyboard, 3.3.5, 3.3.6, 2.1.3 (govfresh-ui, all sites)
 
@@ -230,7 +232,7 @@ Result so far (2026-12-28): `npm run lint:structure` on govfresh.github.io finds
 3. Step 2 (contrast). Built (2026-12-28). Step 3 (focus). Built (2026-12-28). Step 4 (targets). Built (2026-12-28). Step 5 (reading layout). Built (2026-12-28). Step 6 (motion and timing). Built (2026-12-28).
 4. Step 7 (links and context). Built (2026-12-28). Step 8 (headings and structure). Built (2026-12-28).
 5. Step 9 (plain language). Built (2026-12-28).
-6. Step 10 (media). In progress: waiting on transcripts. Then Step 11.
+6. Step 10 (media). Built (2026-12-28). Step 11 next.
 7. Step 13.
 
 ## Done when
