@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion and timing test</title>
+<script src="/js/theme.js"></script>
+<link rel="stylesheet" href="/vendor/bootstrap.min.css">
+<link rel="stylesheet" href="/theme/gf-theme.css">
+<link rel="stylesheet" href="/theme/gf-components.css">
+</head>
+<body>
+<!-- Test page for js/copy-field.js, js/share.js (includes/share.html) and
+     the CTA banner under reduced motion (plans/wcag-aaa.md Step 6, AAA
+     2.2.3, 2.2.4, 2.3.3). Serve govfresh-ui's root
+     (python3 -m http.server 8095) and open /tests/motion/. -->
+<a href="#main-content" class="visually-hidden-focusable">Skip to main content</a>
+<main id="main-content" tabindex="-1" class="container py-4">
+  <h1>Motion and timing</h1>
+  <h2>Copy a value</h2>
+  <label for="iri" class="form-label">Namespace</label>
+  <div class="input-group mb-3">
+    <input id="iri" class="form-control" type="text" readonly value="https://example.org/ns#">
+    <button class="btn btn-secondary" type="button" data-copy><span class="copy-label">Copy</span></button>
+  </div>
+  <h2>Copy a code block</h2>
+  <pre tabindex="0"><code id="code">{"@type": "Thing"}</code></pre>
+  <button class="btn btn-secondary btn-sm" type="button" data-copy data-copy-target="#code"><span class="copy-label">Copy code</span></button>
+  <h2>Share</h2>
+  <div class="share d-flex flex-wrap align-items-center gap-3 mb-1">
+    <span class="text-body-secondary">Share:</span>
+    <a href="mailto:?subject=Test" aria-label="Share via Email">Email</a>
+    <button type="button" class="share-copy-btn" aria-label="Copy link">Copy link</button>
+    <span class="visually-hidden" role="status"></span>
+  </div>
+  <p><a href="#other" id="other">Another link</a></p>
+  <div style="height: 200vh"><p>Long content so the banner can show.</p></div>
+</main>
+<div id="cta-banner" class="cta-banner">
+  <div class="container d-flex align-items-center justify-content-between">
+    <div class="d-flex flex-wrap gap-2">
+      <a href="#subscribe" aria-label="Subscribe" class="cta-banner-button btn btn-sm"><span>Subscribe</span></a>
+    </div>
+  </div>
+</div>
+<footer class="container py-4"><p>Footer <a href="#top">Back to top</a></p></footer>
+<script src="/js/copy-field.js"></script>
+<script src="/js/share.js" defer></script>
+<script src="/js/cta-banner.js" defer></script>
+</body>
+</html>

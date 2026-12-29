@@ -40,8 +40,27 @@
     // On a touch screen a one-finger swipe scrolls the page, not the map;
     // pinching zooms and moves it.
     var touch = L.Browser.mobile || L.Browser.touch && window.matchMedia('(pointer: coarse)').matches;
-    var map = L.map(wrapper.querySelector('.gf-map-canvas'), { scrollWheelZoom: false, dragging: !touch })
-      .setView(data.center, data.zoom || 7);
+    // Under reduced motion the map jumps instead of gliding (WCAG 2.3.3):
+    // no zoom, fade or marker animation, no drift after a drag. Leaflet
+    // pans with its own script, not CSS, so the reduced-motion rule in
+    // gf-components.css can't stop it; every pan (arrow keys, a popup moving
+    // into view, setView) goes through panBy, so panBy never animates.
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var map = L.map(wrapper.querySelector('.gf-map-canvas'), {
+      scrollWheelZoom: false,
+      dragging: !touch,
+      zoomAnimation: !still,
+      fadeAnimation: !still,
+      markerZoomAnimation: !still,
+      inertia: !still
+    });
+    if (still) {
+      var panBy = map.panBy;
+      map.panBy = function (offset, options) {
+        return panBy.call(this, offset, L.extend({}, options, { animate: false }));
+      };
+    }
+    map.setView(data.center, data.zoom || 7);
     if (touch) {
       var hint = el('p', 'Pinch to zoom or move the map.', 'gf-map-hint');
       wrapper.insertBefore(hint, wrapper.querySelector('.gf-map-canvas').nextSibling);

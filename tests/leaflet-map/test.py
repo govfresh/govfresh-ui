@@ -169,6 +169,41 @@ with sync_playwright() as p:
     pg.evaluate("document.documentElement.style.fontSize = ''")
     check("zoom button text grows with the font size", after > before * 1.5, (before, after))
 
+    # Reduced motion (2.3.3): no zoom, fade or marker animation, and pans
+    # jump at once (Leaflet pans by script, so CSS alone can't stop it).
+    # Without the setting, the map still glides, to prove the test can fail.
+    PANE = "getComputedStyle(document.querySelector('.leaflet-map-pane')).transform"
+    # leaflet-fade-anim fades tiles and popups; leaflet-zoom-animated on a
+    # pin glides it with the zoom. (Leaflet puts leaflet-zoom-animated on
+    # tile and overlay panes either way; it does nothing without the
+    # leaflet-zoom-anim class that an animated zoom adds to the map.)
+    ANIM = "document.querySelectorAll('.leaflet-fade-anim, .leaflet-marker-icon.leaflet-zoom-animated, .leaflet-zoom-anim').length"
+    # Watches the map for leaflet-zoom-anim (an animated zoom) while it zooms.
+    WATCH = """() => { window.zoomAnim = 0; new MutationObserver(() => { if (document.querySelector('.leaflet-zoom-anim')) window.zoomAnim++; })
+      .observe(document.querySelector('.leaflet-container'), {attributes: true, subtree: true, attributeFilter: ['class']}); }"""
+    for motion in ["reduce", "no-preference"]:
+        mp = br.new_page(viewport={"width": 1280, "height": 900}, reduced_motion=motion); load(mp)
+        animated = mp.evaluate(ANIM)
+        mp.locator(".gf-map-canvas").focus()
+        start = mp.evaluate(PANE)
+        mp.keyboard.press("ArrowRight")
+        mp.wait_for_timeout(40)
+        mid = mp.evaluate(PANE)
+        mp.wait_for_timeout(600)
+        end = mp.evaluate(PANE)
+        if motion == "reduce":
+            check("reduced motion: no zoom, fade or marker animation", animated == 0, animated)
+            check("reduced motion: arrow key pans at once", start != end and mid == end, (start, mid, end))
+            mp.evaluate(WATCH)
+            z = mp.locator(".leaflet-marker-icon").first.bounding_box()
+            mp.locator(".leaflet-control-zoom-in").click()
+            mp.wait_for_timeout(600)
+            check("reduced motion: zoom button zooms with no animation", mp.evaluate("window.zoomAnim") == 0 and mp.locator(".leaflet-marker-icon").first.bounding_box() != z)
+            axe(mp, "reduced motion after zoom")
+        else:
+            check("with motion allowed the map animates (test can fail)", animated > 0 and mid != end, (animated, start, mid, end))
+        mp.close()
+
     # High contrast: badge keeps a visible edge and glyph.
     pg.emulate_media(forced_colors="active"); pg.wait_for_timeout(200)
     bg, fg = pg.evaluate(BADGE)
