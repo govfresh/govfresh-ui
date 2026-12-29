@@ -66,6 +66,8 @@ const trackedFiles = [
   { sourcePath: 'scripts/gf-serve-site.mjs', consumerPath: 'scripts/gf-serve-site.mjs', siteRoot: true, addIfMissing: true },
   // Every site lints its own content with it (npm run lint:content).
   { sourcePath: 'scripts/check-content.mjs', consumerPath: 'scripts/check-content.mjs', siteRoot: true, addIfMissing: true },
+  // And checks its built pages with this one (npm run lint:structure).
+  { sourcePath: 'scripts/check-structure.mjs', consumerPath: 'scripts/check-structure.mjs', siteRoot: true, addIfMissing: true },
 ];
 
 // includes/ and layouts/ are Jekyll partials vendored 1:1 by filename —

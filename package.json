@@ -8,7 +8,8 @@
     "lint:css": "node scripts/check-css.js",
     "lint:content": "node scripts/check-content.mjs includes layouts js templates",
     "test:content": "node scripts/test-content.mjs",
-    "lint": "npm run lint:contrast && npm run lint:css && npm run test:content && npm run lint:content",
+    "test:structure": "node scripts/test-structure.mjs",
+    "lint": "npm run lint:contrast && npm run lint:css && npm run test:content && npm run lint:content && npm run test:structure",
     "test:components": "bash scripts/test-components.sh",
     "test:components:aaa": "AAA=1 bash scripts/test-components.sh",
     "sync:check": "node scripts/check-sync.js"

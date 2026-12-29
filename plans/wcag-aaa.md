@@ -176,13 +176,17 @@ Result (2026-12-28): component tests pass with `AAA=1` (8 tests, 416 checks); `n
 
 ## Step 8: Headings and structure, 2.4.10, 1.3.6 (all sites)
 
-- [ ] Lint: more than 300 words with no heading warns (add to `scripts/check-content.mjs`).
-- [ ] A structure check on built pages: one `main`, one header and footer, every `nav` named, a breadcrumb, icons hidden or named, no new tabs. Port ScanGov's `scripts/check-structure.js`.
-- [ ] Form fields for personal data have `autocomplete` (name, email, organization).
+- [x] Lint: more than 300 words with no heading warns, in `scripts/check-content.mjs` (rule `section-headings`; page files only, not includes or layouts; front matter, code and styles don't count). `scripts/test-content.mjs` has 4 samples for it (29 in all).
+- [x] A structure check on built pages: `scripts/check-structure.mjs`, ported from ScanGov's `scripts/check-structure.js`, vendored to each site's `scripts/` by `check-sync.js` and run with `npm run lint:structure` after a build. Fails: not exactly one `main`; no `header` banner before `main` or no `footer` after it; a `nav` with no name, or two with the same name (unless one is a `d-*-none` phone or desktop twin); no breadcrumb, or more than one, except on home and 404; not exactly one `h1`; an icon (`fa-` `<i>`, `<svg>`) that is neither hidden nor named, or is hidden and named; `target="_blank"`. Warns: a heading that skips a level going down. Skips redirect stubs. `scripts/test-structure.mjs` (23 samples) tests it, in `npm run lint` and CI.
+- [x] Form fields for personal data have `autocomplete`: the structure check fails a text, email or tel field named for an email, phone, organization or name without it. No site has such a field today (search and read-only copy fields only).
+- [x] `nav.html` now sits in a `<header class="site-header">`, so every page has a banner landmark.
+- [x] Fixes the check found: 59 decorative Font Awesome icons got `aria-hidden="true"` (shared footer, social and post includes; govfresh.github.io layouts and includes; schemaGov templates); heading anchor links are named "Link to (heading)" and their icon hidden; a repeated `id="heading-hashtag"` is gone; southern-unionists' pagers are named for what they page ("Events pages", "People pages", "Also spelled pages") instead of two "Results pages" on one page; 62 govfresh.github.io posts and pages whose headings started at h3 or lower were moved up a level or two so they start at h2.
+
+Result (2026-12-28): `npm run lint:structure` has zero errors and zero warnings on every built page of all 4 sites (govfresh.github.io 950 pages, lukefretwell.github.io 39, southern-unionists 5,942, schemaGov 580; before the fixes: 4,689, 78, 5,992 and 687 errors). `npm run lint:content` has zero errors in all 4 sites; the new heading rule adds warnings only (govfresh.github.io 431 in all, up from 144, in long archive posts; lukefretwell.github.io 2; the others 0). Component tests pass with `AAA=1` (8 tests, 417 checks; the links test now checks the banner and named navs); `npm run lint` passes in govfresh-ui; ramp-check passes on all 4 sites with zero failures, and check-targets, check-measure and check-motion pass (govfresh.github.io 31 pages, lukefretwell.github.io 16, southern-unionists 24, schemaGov 11; light and dark, phone and desktop). AAA warnings left: reading level (Step 9) and the same 18 "focus partly covered" false alarms on wrapped inline links (Step 3).
 
 ## Step 9: Plain language, 3.1.3, 3.1.4, 3.1.5 (content lint, all sites)
 
-- [ ] Reading level: warn above grade 9 per page. Reuse schemaGov's `scripts/readability.py` or ScanGov's ARI scoring, whichever ScanGov settles on in its Step 9.
+- [ ] Reading level: warn above grade 9 per page. Use ScanGov's ARI scoring, which ScanGov settled on in its Step 9 (in `content-lint`, with `abbreviations.json` and `glossary.json`; merged 2026-12-28).
 - [ ] Abbreviations: a shared `abbreviations.json`; lint that each one is spelled out on first use on a page, or wrapped in `<abbr title>`.
 - [ ] Unusual words: a glossary page built from a `glossary.json`; the first use of a term on a page links to it. Align terms with govfresh-standards `content-design/`.
 
@@ -209,8 +213,8 @@ Result (2026-12-28): component tests pass with `AAA=1` (8 tests, 416 checks); `n
 1. Step 1 (test bar) so every later step can prove itself. Built (2026-12-28).
 2. Step 1b (AA failures the new checks find). Built (2026-12-28).
 3. Step 2 (contrast). Built (2026-12-28). Step 3 (focus). Built (2026-12-28). Step 4 (targets). Built (2026-12-28). Step 5 (reading layout). Built (2026-12-28). Step 6 (motion and timing). Built (2026-12-28).
-4. Step 7 (links and context). Built (2026-12-28). Step 8 (headings and structure) next; its lint rules go in `check-content.mjs`.
-5. Step 9 (plain language), after ScanGov's Step 9 so the same tool is used.
+4. Step 7 (links and context). Built (2026-12-28). Step 8 (headings and structure). Built (2026-12-28).
+5. Step 9 (plain language). Next: ScanGov's Step 9 is merged (2026-12-28), so the same tool can be used.
 6. Steps 10 and 11.
 7. Step 13.
 
