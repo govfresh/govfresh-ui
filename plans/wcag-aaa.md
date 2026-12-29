@@ -146,10 +146,18 @@ Result (2026-12-28): component tests pass with `AAA=1`; check-measure, check-tar
 
 ## Step 6: Motion and timing, 2.2.3, 2.2.4, 2.3.3 (govfresh-ui)
 
-- [ ] Leaflet map: no zoom or fade animation under reduced motion.
-- [ ] `copy-field.js` and `share.js` reset their "Copied" message on a timer: keep the message until the next action, or confirm the timer only clears a status and hides nothing people need.
-- [ ] `cta-banner.js`: no slide-in under reduced motion; it never appears or leaves on a timer.
-- [ ] Nothing on any page changes on its own without a way to pause it.
+Built on the `wcag-aaa-motion` branches in govfresh-ui and all four sites (2026-12-28); not yet merged.
+
+- [x] Leaflet map: under reduced motion no zoom, fade or marker animation and no drift after a drag. Leaflet pans with its own script, not CSS, so the reduced-motion rule couldn't stop it: `panBy` never animates under reduced motion, which covers arrow keys, popups moving into view and `setView`.
+- [x] `copy-field.js` and `share.js`: "Copied!" and "Link copied" stay until the reader's next click or focus move elsewhere, not 1.5 and 3 seconds. `copy-field.js` adds a hidden status line, so the message is said aloud (a changed button name is not always read); both empty it first, so a second copy is announced again.
+- [x] `cta-banner.js`: shows and hides only on scroll and focus, never on a timer; no fade under reduced motion (the global rule). Now tested.
+- [x] Nothing changes on its own: the one thing that did was a looping animated GIF in govfresh.github.io's "Civic hacking .gov domains" post (52 frames, forever; that fails AA 2.2.2 too). It is now a still of its last frame, the search result, with alt text saying what it shows. No other animated image in any repo (479 image files scanned). Font Awesome spin classes, Plyr's buffering bar and Bootstrap's smooth scroll are unused or already off under reduced motion; the YouTube poster swaps once for a sharper copy of the same image.
+- [x] `scripts/check-motion.mjs`: run from a site with `serve:a11y` up (`--page` adds pages). Fails animated GIF, PNG or WebP, autoplay, `<marquee>`, animation that loops or runs past 5 seconds, anything that changes on its own in the 6 seconds after load, and anything still moving under reduced motion.
+- [x] Browser tests: new `tests/motion/` (copy and share messages stay and clear on the next action, are announced, banner has no fade and no timer, nothing changes for 6 seconds, axe light and dark); `tests/leaflet-map/` checks pans and zooms jump under reduced motion and still glide without it.
+- [x] Found while testing the copy buttons: Bootstrap paints a keyboard-focused or pressed solid button variant (`.btn-secondary`, `.btn-primary`) in its own fill, white on `#5c636a` (6.0:1, under AAA 7:1). Those fills now use the shared colors: focus looks like hover, pressed like rest (16:1). Outline variants keep their own.
+- [x] README and gf-ui skill: motion and timing rule and check.
+
+Result (2026-12-28): component tests pass with `AAA=1`; check-motion, check-targets, check-measure and ramp-check pass on all 4 sites with zero failures, zero errors and an empty allowlist (govfresh.github.io 31 pages, plus the GIF post for check-motion, lukefretwell.github.io 16, southern-unionists 24, schemaGov 11; light and dark, phone and desktop). check-motion failed on the GIF post before the fix. On the built sites, schemaGov's copy button works by keyboard, is announced, stays and clears on Tab, with zero axe AA and AAA violations in light and dark; southern-unionists' map has no animation under reduced motion. The button rule survives PurgeCSS on lukefretwell.github.io. AAA warnings left: reading level (Step 9) and the same 18 "focus partly covered" false alarms on wrapped inline links (Step 3).
 
 ## Step 7: Links and context, 2.4.8, 2.4.9, 3.2.5 (govfresh-ui, all sites)
 
@@ -192,7 +200,7 @@ Result (2026-12-28): component tests pass with `AAA=1`; check-measure, check-tar
 
 1. Step 1 (test bar) so every later step can prove itself. Built (2026-12-28).
 2. Step 1b (AA failures the new checks find). Built (2026-12-28).
-3. Step 2 (contrast). Built (2026-12-28). Step 3 (focus). Built (2026-12-28). Step 4 (targets). Built (2026-12-28). Step 5 (reading layout). Built (2026-12-28). Then Step 6 in govfresh-ui (JS), synced to all sites.
+3. Step 2 (contrast). Built (2026-12-28). Step 3 (focus). Built (2026-12-28). Step 4 (targets). Built (2026-12-28). Step 5 (reading layout). Built (2026-12-28). Step 6 (motion and timing). Built (2026-12-28).
 4. Steps 7 and 8 (includes and lint).
 5. Step 9 (plain language), after ScanGov's Step 9 so the same tool is used.
 6. Steps 10 and 11.
