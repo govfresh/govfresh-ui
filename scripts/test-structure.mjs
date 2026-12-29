@@ -11,6 +11,15 @@ const page = ({ head = NAV, crumb = CRUMB, main = '<h1>Title</h1>', foot = '<foo
   `<!DOCTYPE html><html><body>${head}${crumb}<main>${main}</main>${foot}</body></html>`;
 
 const cases = [
+  // Frames and forms (4.1.2, 3.3.5, 3.3.6)
+  ['frame with no title', 'a/index.html', page({ main: '<h1>T</h1><iframe src="https://x.org/embed"></iframe>' }), ['error frames']],
+  ['frame with a title', 'a/index.html', page({ main: '<h1>T</h1><iframe title="Newsletter signup" src="https://x.org/embed"></iframe>' }), []],
+  ['form that sends data', 'a/index.html', page({ main: '<h1>T</h1><form method="post" action="/send"><label for="m">Message <textarea id="m" aria-describedby="mh"></textarea></label><p id="mh">Up to 500 words.</p></form>' }), ['warn forms']],
+  ['search form', 'a/index.html', page({ main: '<h1>T</h1><form action="/search/" method="get"><label for="q">Search</label><input type="search" id="q" name="q"></form>' }), []],
+  ['embedded Google form', 'a/index.html', page({ main: '<h1>T</h1><iframe title="Suggestions" src="https://docs.google.com/forms/d/e/abc/viewform"></iframe>' }), ['warn forms']],
+  ['field with no hint', 'a/index.html', page({ main: '<h1>T</h1><label for="z">ZIP code</label><input id="z" name="zip" autocomplete="postal-code">' }), ['warn field-help']],
+  ['field with a hint', 'a/index.html', page({ main: '<h1>T</h1><label for="z">ZIP code</label><input id="z" name="zip" aria-describedby="zh"><p id="zh">5 digits.</p>' }), []],
+  ['read-only copy field', 'a/index.html', page({ main: '<h1>T</h1><input type="text" readonly aria-label="ID">' }), []],
   // Media (1.2.1, 1.2.8)
   ['video with its transcript', 'a/index.html', page({ main: '<h1>T</h1><lite-youtube data-own-media videoid="abc-123"></lite-youtube><div class="accordion gf-transcript" data-transcript-for="abc-123"></div>' }), []],
   ['video with no transcript', 'a/index.html', page({ main: '<h1>T</h1><lite-youtube data-own-media videoid="abc-123"></lite-youtube>' }), ['error media']],
@@ -44,8 +53,8 @@ const cases = [
   ['hidden icon', 'a/index.html', page({ main: '<h1>T</h1><i class="fa-solid fa-link" aria-hidden="true"></i>' }), []],
   ['hidden icon with a label', 'a/index.html', page({ main: '<h1>T</h1><i class="fa-solid fa-link" aria-hidden="true" aria-label="Link"></i>' }), ['error icons']],
   ['new tab', 'a/index.html', page({ main: '<h1>T</h1><a href="/" target="_blank">Home page</a>' }), ['error new-tab']],
-  ['email field without autocomplete', 'a/index.html', page({ main: '<h1>T</h1><input type="email" name="email">' }), ['error autocomplete']],
-  ['name field with autocomplete', 'a/index.html', page({ main: '<h1>T</h1><input type="text" name="full-name" autocomplete="name">' }), []],
+  ['email field without autocomplete', 'a/index.html', page({ main: '<h1>T</h1><input type="email" name="email" aria-describedby="h">' }), ['error autocomplete']],
+  ['name field with autocomplete', 'a/index.html', page({ main: '<h1>T</h1><input type="text" name="full-name" autocomplete="name" aria-describedby="h">' }), []],
   ['search field is not personal', 'a/index.html', page({ main: '<h1>T</h1><input type="search" name="q">' }), []],
   ['script content is ignored', 'a/index.html', page({ main: '<h1>T</h1><script>x = "<h1>Not a heading</h1>"</script>' }), []],
   ['redirect stub is skipped', 'old.html', '<html><head><meta http-equiv="refresh" content="0; url=/new/"></head><body></body></html>', []],

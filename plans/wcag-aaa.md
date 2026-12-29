@@ -214,9 +214,16 @@ Result (2026-12-28): `npm run lint:structure` has zero errors and warnings on ev
 
 ## Step 11: Forms, help and keyboard, 3.3.5, 3.3.6, 2.1.3 (govfresh-ui, all sites)
 
-- [ ] Context help: each field that needs it has a hint tied by `aria-describedby` (site search already does).
-- [ ] Error prevention (all): every form that sends data lets people review, undo or confirm.
-- [ ] Keyboard (no exception): every chart has a keyboard-reachable data table (`bar-chart.html`); the map's list of places covers every pin; nothing needs a mouse or a drag.
+Built on the `wcag-aaa-forms` branches in govfresh-ui and all three sites (2026-12-28); not yet merged.
+
+- [x] What's there: each site has one form, site search (GET, on `/search/` and the 404 page), whose field already has a hint tied by `aria-describedby`. schemaGov's copy fields are read-only. No site has a chart or a map since southern-unionists was archived; the shared `bar-chart.html` (Data table) and `leaflet-map.html` (List of places) already give a keyboard way in.
+- [x] Context help (3.3.5): `scripts/check-structure.mjs` warns on an editable field with no hint tied by `aria-describedby` (rule `field-help`; search, read-only, disabled, checkbox, radio, button and hidden fields left out). No site has one.
+- [x] Error prevention (3.3.6): the check warns on a form that sends data (`method="post"`) and on an embedded form (Google Forms, Microsoft Forms, Typeform, Airtable, Jotform), which sends from a frame we can't make review, undo or confirm (rule `forms`). Search forms are left out: they change nothing. govfresh.github.io's `/suggest/` embedded a Google form; it's now a named link to the form, as `/feedback/` and `/sponsor/` already were. Its CSP never allowed Google frames, so the embed had never loaded. `/subscribe/` embedded Substack's signup, whose own markup failed AA contrast and had an unnamed frame inside; it's now a link to sign up on Substack, with a note that each email has an unsubscribe link. Substack is gone from `frame-src`, and the unused `.iframe-embed` style is removed.
+- [x] Frames (4.1.2, found while checking forms): the check fails an `<iframe>` with no title (rule `frames`). No built page has one now.
+- [x] Keyboard (2.1.3): no site script needs a mouse, a drag or a hover. Every click handler is on a button (copy, share, load more, the transcript and data table toggles); the copy and share messages also clear on focus (Step 6). Leaflet's drag and scroll-wheel zoom have keyboard equals (arrow keys, the zoom buttons, the list of places).
+- [x] `scripts/test-structure.mjs` has 8 new samples (45 in all).
+
+Result (2026-12-28): `npm run lint:structure` has zero errors and warnings on every built page (govfresh.github.io 951, lukefretwell.github.io 40, schemaGov 581). ramp-check passes on govfresh.github.io with zero failures (140 page states, `/suggest/` and `/subscribe/` added), and check-targets and check-measure pass (35 pages).
 
 ## Step 13: Say what we meet (govfresh-standards, all sites)
 
@@ -232,8 +239,8 @@ Result (2026-12-28): `npm run lint:structure` has zero errors and warnings on ev
 3. Step 2 (contrast). Built (2026-12-28). Step 3 (focus). Built (2026-12-28). Step 4 (targets). Built (2026-12-28). Step 5 (reading layout). Built (2026-12-28). Step 6 (motion and timing). Built (2026-12-28).
 4. Step 7 (links and context). Built (2026-12-28). Step 8 (headings and structure). Built (2026-12-28).
 5. Step 9 (plain language). Built (2026-12-28).
-6. Step 10 (media). Built (2026-12-28). Step 11 next.
-7. Step 13.
+6. Step 10 (media). Built (2026-12-28). Step 11 (forms, help and keyboard). Built (2026-12-28).
+7. Step 13. Next.
 
 ## Done when
 
