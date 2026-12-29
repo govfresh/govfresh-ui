@@ -131,10 +131,18 @@ Result (2026-12-28): component tests pass with `AAA=1` (212 checks); check-targe
 
 ## Step 5: Reading layout, 1.4.8 (govfresh-ui)
 
-- [ ] Cap prose at 80 characters (`max-width: 80ch` on `p`, `li`, `dd`, `blockquote` and `figcaption` in `main`, not in tables).
-- [ ] Line height is already 1.6; check that wrapped labels (cards, charts, map popups) are at least 1.5.
-- [ ] No justified text (`check-css.js`).
-- [ ] Colors follow the OS setting and forced-colors mode (`theme.js`; already true, keep it).
+Built on the `wcag-aaa-reading` branches in govfresh-ui and all four sites (2026-12-28); not yet merged.
+
+- [x] Cap prose: `p`, `li`, `dd`, `dt`, `blockquote` and `figcaption` in `main` stop at `--gf-measure`, not in tables, list groups or search result rows (whose rules would stop short). Centered text gets `margin-inline: auto` so it stays centered. The measure is 32em, not 80ch: `ch` is a zero's width, so 80ch ran to about 110 characters in Public Sans (the old `.article-body` cap let lines reach 113). 32em keeps the longest real line on any site at 75 characters, about 65 on average. Text the shared CSS sets in the monospace font (metadata lines, bylines, credits, `.text-body-secondary`, `.font-secondary`, blockquotes) uses 76ch, at most 76 characters there; 32em stopped it near 53, which broke schemaGov's licence line. Monospace set by a site's own CSS stays at 32em (about 53 characters). Text made almost only of narrow letters (i, l, t) can run longer; no real page does.
+- [x] The `.article-body` list caps use the same measure.
+- [x] Line height: body 1.6. Leaflet's popup text (1.3) and credit line (1.4) raised to 1.5. Chart labels are single lines drawn by Chart.js. Headings keep their tighter spacing: 1.4.8 asks it of paragraphs, and `.article h2` draws a full-width rule, so headings are not capped either (none runs past 80 characters).
+- [x] Paragraph spacing: 1rem margins on 1.6 line spacing put paragraphs 2.6em apart, more than 1.5 times the line spacing; no change.
+- [x] No justified text (`check-css.js`).
+- [x] Colors follow the OS setting (`theme.js`) and high contrast mode uses system colors (already true; now tested).
+- [x] `scripts/check-measure.mjs`: run from a site with `serve:a11y` up. Counts each drawn line of text in `main` at 1440px and 390px, and fails a line over 80 characters, wrapped non-heading text under 1.5 line spacing, or centered text pushed off center. Before the change: govfresh.github.io lines up to 134 characters, lukefretwell.github.io 121, southern-unionists 113, schemaGov 145.
+- [x] Browser tests: new `tests/reading-layout/` (line length, spacing, centering, full-width tables and rows, phones, 320px, 200% zoom, text spacing, OS colors, high contrast, axe light and dark); `tests/leaflet-map/` checks popup and credit line spacing.
+
+Result (2026-12-28): component tests pass with `AAA=1`; check-measure, check-targets and ramp-check pass on all 4 sites with zero failures (govfresh.github.io 31 pages, lukefretwell.github.io 16, southern-unionists 24, schemaGov 11; light and dark, phone and desktop). The cap survives PurgeCSS on lukefretwell.github.io. AAA warnings left: reading level (Step 9) and 18 "focus partly covered" on wrapped inline links (was 16; narrower text wraps more links). Each line of those links was checked and nothing covers it: the same false alarm noted under Step 3.
 
 ## Step 6: Motion and timing, 2.2.3, 2.2.4, 2.3.3 (govfresh-ui)
 
@@ -184,7 +192,7 @@ Result (2026-12-28): component tests pass with `AAA=1` (212 checks); check-targe
 
 1. Step 1 (test bar) so every later step can prove itself. Built (2026-12-28).
 2. Step 1b (AA failures the new checks find). Built (2026-12-28).
-3. Step 2 (contrast). Built (2026-12-28). Step 3 (focus). Built (2026-12-28). Step 4 (targets). Built (2026-12-28). Then Steps 5 and 6 in govfresh-ui (CSS and JS), synced to all sites.
+3. Step 2 (contrast). Built (2026-12-28). Step 3 (focus). Built (2026-12-28). Step 4 (targets). Built (2026-12-28). Step 5 (reading layout). Built (2026-12-28). Then Step 6 in govfresh-ui (JS), synced to all sites.
 4. Steps 7 and 8 (includes and lint).
 5. Step 9 (plain language), after ScanGov's Step 9 so the same tool is used.
 6. Steps 10 and 11.

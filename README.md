@@ -39,6 +39,7 @@ scripts/
   test-components.sh           # runs every tests/*/test.py on port 8095
   gf-serve-site.mjs            # serves a site's built _site for ramp-check; vendored to each site's scripts/
   check-targets.mjs            # run from a site with serve:a11y up: every target 44px (AAA 2.5.5) but links in sentences; no sideways scroll at 320px
+  check-measure.mjs            # run from a site with serve:a11y up: text lines 80 characters or fewer, line spacing 1.5, centered text centered (AAA 1.4.8)
 tests/
   a11y.py                      # shared axe check: AA fails, AAA warns (AAA=1 fails)
   <component>/                 # a test page and test.py per component
@@ -162,6 +163,7 @@ Every shared include, layout, style and script must meet [WCAG 2.2](https://www.
 - **Automated scan.** Run [axe-core](https://github.com/dequelabs/axe-core) with the tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa` and `wcag22aa` on every state the change touches (empty, filled, error, no results), in light and dark. Zero violations.
 - **Keyboard.** Everything works with the keyboard alone, in a sensible order, with no trap (2.1.1, 2.1.2, 2.4.3). Focus is always visible (2.4.7) and never hidden under a sticky header (2.4.11): give focusable things `scroll-margin`.
 - **Targets.** Every link and control is at least 24 by 24 CSS pixels (2.5.8). Buttons, nav links, pagination, fields, close buttons, dropdown items, breadcrumbs, footer links, share buttons, map controls, the table of contents and a link alone in a table cell are 44 by 44 CSS pixels (AAA 2.5.5), set in the "Target size" section of `theme/gf-components.css`. A link inside a sentence is left alone. In a site's own markup, put `gf-target` on a link that is alone on its line, or `gf-targets` on a list whose links are all alone. Check a built site with `node ../govfresh-ui/scripts/check-targets.mjs` from its folder while `npm run serve:a11y` runs.
+- **Reading layout.** Blocks of text in `main` stop at `--gf-measure` (32em, about 65 characters, none over 80; 76ch for the shared monospace classes) and wrapped text has line spacing of 1.5 or more (AAA 1.4.8), set in the "Reading layout" rule of `theme/gf-components.css`. Tables, code and row lists keep the full width. Use `em`, not `ch`, for a text measure: `ch` is a zero's width, so 80ch runs to about 110 characters. Check a built site with `node ../govfresh-ui/scripts/check-measure.mjs` from its folder while `npm run serve:a11y` runs.
 - **Contrast.** Text 4.5:1, large text and UI parts 3:1 (1.4.3, 1.4.11), including tints such as highlights.
 - **Form fields.** Field borders use `--gf-field-border` (set in `theme/gf-theme.css`), not the faint `--bs-border-color`, so a field's edge has 3:1 contrast. A search or single-field form gets a visible submit button.
 - **Reflow and spacing.** No sideways scroll at 320 CSS pixels or 200% zoom, and nothing clipped with WCAG text spacing applied (1.4.4, 1.4.10, 1.4.12).
