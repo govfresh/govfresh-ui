@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Links and context test</title>
+<script src="/js/theme.js"></script>
+<link rel="stylesheet" href="/vendor/bootstrap.min.css">
+<link rel="stylesheet" href="/theme/gf-theme.css">
+<link rel="stylesheet" href="/theme/gf-components.css">
+</head>
+<body>
+<!-- Test page for where-am-I and link purpose (plans/wcag-aaa.md Step 7,
+     AAA 2.4.8, 2.4.9, 3.2.5): includes/nav.html on a page inside the "Work"
+     section (aria-current="true"), includes/breadcrumb.html (Home, parent,
+     current page), and the shared links that used to open a new tab
+     (share.html, link-list.html, news.html). Markup copied from a built
+     site. Serve govfresh-ui's root (python3 -m http.server 8095) and open
+     /tests/links/. -->
+<a href="#main-content" class="visually-hidden-focusable">Skip to main content</a>
+<nav class="navbar navbar-expand-lg" id="nav" aria-label="Primary navigation">
+  <div class="container">
+    <a class="navbar-brand" href="#" aria-label="Example site">Example site</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#siteNavCollapse" aria-controls="siteNavCollapse" aria-expanded="false" aria-label="Toggle navigation"><span aria-hidden="true">☰</span></button>
+    <div class="collapse navbar-collapse" id="siteNavCollapse">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
+        <li class="nav-item"><a class="nav-link" href="#work" aria-current="true">Work</a></li>
+        <li class="nav-item"><a class="nav-link" href="#notes">Notes</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+<div class="breadcrumb-bar container">
+  <nav aria-label="Breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="#home">Home</a></li>
+      <li class="breadcrumb-item"><a href="#work">Work</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Open accessibility conformance reports for every government website, in one place</li>
+    </ol>
+  </nav>
+</div>
+<main id="main-content" tabindex="-1">
+  <div class="container hero-xs">
+    <h1>Open accessibility conformance reports for every government website, in one place</h1>
+  </div>
+  <div class="container">
+    <div class="post link-list">
+      <h2 id="sources">Sources</h2>
+      <ul>
+        <li><a href="https://example.org/report">The 2024 accessibility report</a> (Example)</li>
+        <li><a href="#guide">Our guide to conformance reports</a></li>
+      </ul>
+    </div>
+    <h2>News</h2>
+    <div class="row row-cols-1 row-cols-md-2 g-4 mb-4">
+      <div class="col">
+        <div class="card h-100">
+          <div class="card-body">
+            <h3 class="h4"><a href="https://example.org/news" class="card-link">Cities publish their reports <i class="fa-solid fa-arrow-up-right-from-square fa-xs" aria-hidden="true"></i></a></h3>
+          </div>
+          <div class="card-footer"><p class="card-byline">Example News</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="share d-flex flex-wrap align-items-center gap-3 mb-1">
+      <span class="text-body-secondary">Share:</span>
+      <a href="https://www.linkedin.com/sharing/share-offsite/?url=https://example.org/" aria-label="Share on LinkedIn"><i class="fa-brands fa-linkedin fa-lg" aria-hidden="true"></i></a>
+      <a href="https://bsky.app/share?url=https://example.org/" aria-label="Share on Bluesky"><i class="fa-brands fa-bluesky fa-lg" aria-hidden="true"></i></a>
+      <a href="mailto:?subject=Example&body=https://example.org/" aria-label="Share via Email"><i class="fa-solid fa-envelope fa-lg" aria-hidden="true"></i></a>
+    </div>
+  </div>
+</main>
+<script src="/vendor/bootstrap.bundle.min.js"></script>
+</body>
+</html>

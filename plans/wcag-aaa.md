@@ -161,14 +161,22 @@ Result (2026-12-28): component tests pass with `AAA=1`; check-motion, check-targ
 
 ## Step 7: Links and context, 2.4.8, 2.4.9, 3.2.5 (govfresh-ui, all sites)
 
-- [ ] Location: `breadcrumb.html` on every page but home and 404, starting with Home. Nav marks the current page with `aria-current="page"`.
-- [ ] Link purpose: a content lint that fails vague link text ("here", "more", "read more", "click") and warns on a bare URL as link text and on two links with the same text going to different places. Port ScanGov's `content-lint/check-content.js`.
-- [ ] Links that open a new tab: remove `target="_blank"` (`share.html`, `link-list.html`, `news.html`, `layouts/work.html`, and any in the sites), or add "opens in a new tab" to each. See question 2.
-- [ ] Redirect pages at a 0 delay; the lint fails a `meta refresh` delay above 0.
+Built on the `wcag-aaa-links` branches in govfresh-ui and all four sites (2026-12-28); not yet merged.
+
+- [x] Location: `breadcrumb.html` is Home, then the parent section, then the current page (plain text, `aria-current="page"`). Every layout includes it after `nav.html` with no params; it reads the parent from `crumb_href`/`crumb_label` or `parent`/`label`/`folder`, so no site renamed its front matter, and skips the home page, the 404 page and `hideBreadcrumb: true`. `breadcrumbParent: false` leaves the parent out (govfresh.github.io's `_pages` had a `/pages/` parent that doesn't exist), and a parent that is the page itself is left out. A `crumbs` list gives a deeper trail. schemaGov now uses the shared include from `base.liquid` instead of four hand-built ones, and its term pages show Home, Vocabulary, the set, the term (computed per page in `content/term-value.11tydata.js`: a list in front matter was shared by every page). Every built page but home and 404 has one (govfresh.github.io 917 pages, lukefretwell.github.io 36, southern-unionists 5,942, schemaGov 580, was 75, 20, 25 and all 580 missing), and every breadcrumb link resolves.
+- [x] Nav: `aria-current="page"` only on the link to this page; a section's link on a page inside it gets `aria-current="true"` and looks the same. It used to mark the section `page` too, and `/about` matched `/about.html` only by `contains`.
+- [x] Breadcrumb look: a long current-page name wraps as text under its separator, short crumbs are centered in their 44px boxes, "Home" stays flush left, and the separator has the same space on both sides.
+- [x] Link purpose: `scripts/check-content.mjs`, ported from the link rules of ScanGov's `content-lint/check-content.js`, vendored to each site's `scripts/` by `check-sync.js`, run with `npm run lint:content` in every repo (and in govfresh-ui's CI). Fails vague link text ("here", "more", "learn more", "details", "website" alone and others), empty links (an image's alt text counts as a name), `target="_blank"` in markup, markdown or scripts, a link that says it opens a new tab, and a `meta refresh` delay above 0. Warns on a bare URL as link text and on two links with the same text going to different places. `scripts/test-content.mjs` (25 samples) tests it.
+- [x] Fixed on govfresh.github.io: 158 vague links in old posts and pages, each renamed for where it goes, keeping the author's sentence ("If you can't see the video, click here" became "If you can't see the video, watch the Exodus video on YouTube", named by team so no two links share a name); 77 empty links left over from removed WordPress images; the "Website" icon links in `connect-with.html`, `jumbotron.html` and the shared `social.html` now name the person or page. lukefretwell.github.io and southern-unionists: one link name each that went to two places.
+- [x] Links that open a new tab: `target="_blank"` removed everywhere (`share.html`, `link-list.html`, `news.html`, `layouts/work.html`, the map's Directions link, 714 links in 81 govfresh.github.io posts, `download.html`, lukefretwell.github.io's `press.html`, `writing.html` and calendar, southern-unionists' figure, image, reference, roster, book and photo includes and the acknowledgements page, schemaGov's standard pages), with the "(opens in new tab)" labels. The map popup's Directions link is now "Directions to <place>", like the list of places. govfresh.github.io's Plyr player has the only remaining `_blank`, in its download button, which is turned off.
+- [x] Redirect pages: all 36 redirect stubs (govfresh.github.io 33, lukefretwell.github.io 3) are at a 0 delay; the lint fails one above 0.
+- [x] Browser tests: new `tests/links/` (breadcrumb starts with Home, current page marked and not a link, 44px crumbs, long name wraps on screen, no sideways scroll at 320px and 200% zoom, section link looks like the current page, Tab goes nav then breadcrumb, no `target`, high contrast, axe AA and AAA light and dark, menu open on phones); `tests/leaflet-map/` checks every Directions link names its place and stays in the tab.
+
+Result (2026-12-28): component tests pass with `AAA=1` (8 tests, 416 checks); `npm run lint` passes in govfresh-ui; `npm run lint:content` has zero errors in all 4 sites (govfresh.github.io keeps 144 warnings in archive posts: 76 bare URLs and 68 link names used for two places, written by guest authors); ramp-check passes on all 4 sites with zero failures, and check-targets, check-measure and check-motion pass (govfresh.github.io 31 pages, lukefretwell.github.io 16, southern-unionists 24, schemaGov 11; light and dark, phone and desktop). The nav and breadcrumb rules survive PurgeCSS on lukefretwell.github.io. AAA warnings left: reading level (Step 9) and 18 "focus partly covered" on wrapped inline links (govfresh.github.io 4, southern-unionists 6, schemaGov 8), the false alarm noted under Step 3.
 
 ## Step 8: Headings and structure, 2.4.10, 1.3.6 (all sites)
 
-- [ ] Lint: more than 300 words with no heading warns.
+- [ ] Lint: more than 300 words with no heading warns (add to `scripts/check-content.mjs`).
 - [ ] A structure check on built pages: one `main`, one header and footer, every `nav` named, a breadcrumb, icons hidden or named, no new tabs. Port ScanGov's `scripts/check-structure.js`.
 - [ ] Form fields for personal data have `autocomplete` (name, email, organization).
 
@@ -201,7 +209,7 @@ Result (2026-12-28): component tests pass with `AAA=1`; check-motion, check-targ
 1. Step 1 (test bar) so every later step can prove itself. Built (2026-12-28).
 2. Step 1b (AA failures the new checks find). Built (2026-12-28).
 3. Step 2 (contrast). Built (2026-12-28). Step 3 (focus). Built (2026-12-28). Step 4 (targets). Built (2026-12-28). Step 5 (reading layout). Built (2026-12-28). Step 6 (motion and timing). Built (2026-12-28).
-4. Steps 7 and 8 (includes and lint).
+4. Step 7 (links and context). Built (2026-12-28). Step 8 (headings and structure) next; its lint rules go in `check-content.mjs`.
 5. Step 9 (plain language), after ScanGov's Step 9 so the same tool is used.
 6. Steps 10 and 11.
 7. Step 13.
