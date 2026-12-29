@@ -3,7 +3,7 @@
 // findings listed (rule and severity), and nothing else.
 // Run: node scripts/test-content.mjs   (npm run test:content)
 
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { lintFile } from './check-content.mjs';
@@ -34,6 +34,11 @@ const cases = [
   ['label says new tab', 'a.html', '<a href="https://x.org/" aria-label="{{ t }} (opens in new tab)">{{ t }}</a>', ['error new-tab']],
   ['target blank in a script comment', 'a.js', "// never set target = '_blank'", []],
   ['target blank in an inline script', 'a.html', "<script>a.setAttribute('target', '_blank')</script>", ['error new-tab']],
+  // Headings (2.4.10)
+  ['301 words, no heading', 'a.md', '---\n---\n' + 'word '.repeat(301), ['warn section-headings']],
+  ['300 words, then a heading, then 300', 'a.md', '---\n---\n' + 'word '.repeat(300) + '\n## Next\n' + 'word '.repeat(300), []],
+  ['long include is not a page', 'includes/a.html', 'word '.repeat(400), []],
+  ['front matter is not counted', 'a.md', '---\ndescription: ' + 'word '.repeat(400) + '\n---\nShort.', []],
   // Redirects (3.2.5)
   ['slow meta refresh', 'a.html', '<meta http-equiv="refresh" content="5; url=/new/">', ['error meta-refresh']],
   ['instant meta refresh', 'a.html', '<meta http-equiv="refresh" content="0; url=/new/">', []],
@@ -43,6 +48,7 @@ const dir = mkdtempSync(path.join(tmpdir(), 'check-content-'));
 let failed = 0;
 for (const [name, file, text, want] of cases) {
   const full = path.join(dir, file);
+  mkdirSync(path.dirname(full), { recursive: true });
   writeFileSync(full, text);
   const got = lintFile(full).map((v) => `${v.severity} ${v.rule}`).sort();
   const ok = JSON.stringify(got) === JSON.stringify([...want].sort());

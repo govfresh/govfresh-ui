@@ -6,7 +6,7 @@ Jekyll `_includes`-compatible partials, vendored (copied) into each consumer's o
 
 Site navigation with Bootstrap's native `.navbar`/`.navbar-collapse` (mobile toggle is `data-bs-toggle="collapse"` — no custom JS). Logo and per-item icons are both conditional, driven by two naming conventions rather than being hardcoded per site:
 
-The link to the current page gets `aria-current="page"`. On a page inside a section (`/work/openacr` under `/work`), the section's link gets `aria-current="true"` and looks the same (WCAG AAA 2.4.8). `/about`, `/about/` and `/about.html` count as the same page.
+It renders inside `<header class="site-header">`, the page's one banner landmark, so a layout never wraps it in its own `<header>`. The link to the current page gets `aria-current="page"`. On a page inside a section (`/work/openacr` under `/work`), the section's link gets `aria-current="true"` and looks the same (WCAG AAA 2.4.8). `/about`, `/about/` and `/about.html` count as the same page.
 
 ### Logo convention
 

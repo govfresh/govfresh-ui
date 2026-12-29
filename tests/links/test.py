@@ -80,6 +80,18 @@ with sync_playwright() as p:
             pg.screenshot(path=os.path.join(OUT, f"links-{name.replace(' ', '-').replace('%', '')}-{scheme}.png"), full_page=True)
             ctx.close()
 
+    # Landmarks (Step 8): the site nav sits in the one banner, and the page
+    # has one main; every nav is named.
+    ctx = br.new_context(viewport={"width": 1280, "height": 800})
+    pg = ctx.new_page(); pg.goto(B + "index.html"); pg.wait_for_timeout(200)
+    marks = pg.evaluate("""() => ({
+      banners: document.querySelectorAll('body > header, [role=banner]').length,
+      navInBanner: !!document.querySelector('body > header > nav#nav'),
+      mains: document.querySelectorAll('main').length,
+      unnamedNavs: [...document.querySelectorAll('nav')].filter(n => !n.getAttribute('aria-label')).length })""")
+    check("one banner holding the site nav, one main, every nav named", marks == {"banners": 1, "navInBanner": True, "mains": 1, "unnamedNavs": 0}, marks)
+    ctx.close()
+
     # High contrast: the current item and links keep system colors.
     ctx = br.new_context(viewport={"width": 1280, "height": 800}, forced_colors="active")
     pg = ctx.new_page(); pg.goto(B + "index.html"); pg.wait_for_timeout(200)

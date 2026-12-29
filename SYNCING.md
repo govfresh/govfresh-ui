@@ -27,6 +27,7 @@ includes/*.html                      -> _includes/<same filename>
 layouts/*.html                       -> _layouts/<same filename>
 scripts/gf-serve-site.mjs            -> scripts/gf-serve-site.mjs (site root, never public/; build tooling, not served)
 scripts/check-content.mjs            -> scripts/check-content.mjs (site root; the content lint, run with npm run lint:content)
+scripts/check-structure.mjs          -> scripts/check-structure.mjs (site root; the built-page structure check, run with npm run lint:structure after a build)
 ```
 
 `scripts/gf-serve-site.mjs` serves a built site for the ramp-check accessibility scan (`npm run serve:a11y`, then `npm run a11y`). Each site keeps its own `ramp-check.config.js` (its pages and test port) and `a11y-allowlist.json`; Jekyll sites list them, `package.json` and `node_modules` in `_config.yml`'s `exclude` so they are never published. Test ports: govfresh 8090, lukefretwell 8091, southern-unionists 8092, schemaGov 8093; govfresh-ui's own component tests use 8095.
