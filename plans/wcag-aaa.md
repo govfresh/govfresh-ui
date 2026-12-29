@@ -186,9 +186,16 @@ Result (2026-12-28): `npm run lint:structure` has zero errors and zero warnings 
 
 ## Step 9: Plain language, 3.1.3, 3.1.4, 3.1.5 (content lint, all sites)
 
-- [ ] Reading level: warn above grade 9 per page. Use ScanGov's ARI scoring, which ScanGov settled on in its Step 9 (in `content-lint`, with `abbreviations.json` and `glossary.json`; merged 2026-12-28).
-- [ ] Abbreviations: a shared `abbreviations.json`; lint that each one is spelled out on first use on a page, or wrapped in `<abbr title>`.
-- [ ] Unusual words: a glossary page built from a `glossary.json`; the first use of a term on a page links to it. Align terms with govfresh-standards `content-design/`.
+Built on the `wcag-aaa-plain-language` branches in govfresh-ui, govfresh.github.io, lukefretwell.github.io and schemaGov (2026-12-28); not yet merged. southern-unionists is being archived and was left out (taken off the `check-sync.js` list). Old posts, thoughts, briefs, papers, labs and other archive content keep their original words (user, 2026-12-28), so their warnings stay.
+
+- [x] Reading level: `scripts/check-content.mjs` scores each page's body with the Automated Readability Index the way ramp-check does (ported from ScanGov's `content-lint`: headings and code left out, capitalized words mid-sentence dropped as names, 100 words minimum) and warns above grade 9 (rule `reading-level`; pages only, not includes, layouts or redirects).
+- [x] Abbreviations: `data/abbreviations.json` (132 entries: ScanGov's general ones plus those the sites use), vendored to each site's `_data/`. The lint warns on an abbreviation never spelled out on a page (rule `abbreviation`) and names the full form when it knows it. Spelled out counts as "Full Form (ABBR)", "ABBR (full form)", a plural "(DMVs)", "(CC BY 4.0)", `<abbr title>`, the new `includes/abbr.html`, or link text to a page about it (technique G55). Skipped: code, quotes (`<q>`, `<cite>`, curly quotes), links to other sites' documents, parts of longer names ("JSON-LD", "GOV.UK", "MIT License"), lines in all capitals, and a short allowlist (HTML, PDF, RFC 2119 keywords, Roman numerals, product names). `contentLint: false` in front matter skips a word-for-word copy of someone else's document. An `abbr.html` key not in the list fails.
+- [x] Unusual words: `data/glossary.json` (18 words: civic tech, open data, open source, schema, code list, JSON-LD and others, each defined at grade 7), vendored to `_data/`. `includes/glossary.html` builds a `/glossary/` page on each site (words, then abbreviations, each with an anchor), linked from the shared footer and listed in the site index. `includes/term.html` or a plain link to `/glossary/#slug` links a word. The lint warns when a glossary word's first use on a page isn't linked (rule `glossary-term`); headings, labels ("Schemas: 3"), card text and a capitalized word inside a name ("Agile Government Leadership") don't count. A link to an unknown slug fails. govfresh-standards `content-design/` has no terms yet, so there was nothing to align with.
+- [x] Fixed: schemaGov's about page (grade 11 to under 9), spec, home, spec and standard pages, and the 20 standard descriptions (the standards page was grade 12 on the built site); lukefretwell.github.io's about page, bio, CV (grade 10 to 9), colophon and work pages; govfresh.github.io's accessibility statement (grade 10), colophon, community, office hours, security and contributor bios, and its copy of Luke's bio (grade 13, now the plain text from lukefretwell.github.io's about page). `jumbotron.html`'s ISBN label is an `<abbr>`.
+- [x] Found while testing: schemaGov's `main` had no `tabindex="-1"`, so on a page with no links (the glossary) the skip link didn't move focus (2.4.1 A). Fixed in `base.liquid`; the Jekyll layouts already had it.
+- [x] Browser tests: new `tests/plain-language/` (every entry has an anchor and a meaning, every abbreviation has its full form, a glossary link reaches its entry, the skip link lands in `main`, no sideways scroll at 390, 320px and 200% zoom, axe AA and AAA light and dark, high contrast). `scripts/test-content.mjs` has 33 new samples (61 in all).
+
+Result (2026-12-28): `npm run lint:content` has zero errors in all 3 sites; schemaGov has zero warnings. Plain language warnings left are all in archive content kept as written: govfresh.github.io 2,093 (489 reading level, 890 abbreviation, 714 glossary word), lukefretwell.github.io 18 (one 2025 post). Component tests pass with `AAA=1` (9 tests, 471 checks); `npm run lint` passes in govfresh-ui; `npm run lint:structure` has zero errors and warnings on every built page (govfresh.github.io 951, lukefretwell.github.io 40, schemaGov 581). ramp-check passes on all 3 sites with zero failures, with `/glossary/` added to each config. Its reading-level warnings left: archive pages (govfresh.github.io's sampled book, DM, research, Signal and thought pages), each site index (a list of page names) and lukefretwell.github.io's testimonials page (other people's words). The 4 "focus partly covered" warnings on govfresh.github.io and 8 on schemaGov are the wrapped-link false alarm noted under Step 3.
 
 ## Step 10: Media, 1.2.8 (govfresh-ui, govfresh.github.io, lukefretwell.github.io)
 
@@ -214,8 +221,8 @@ Result (2026-12-28): `npm run lint:structure` has zero errors and zero warnings 
 2. Step 1b (AA failures the new checks find). Built (2026-12-28).
 3. Step 2 (contrast). Built (2026-12-28). Step 3 (focus). Built (2026-12-28). Step 4 (targets). Built (2026-12-28). Step 5 (reading layout). Built (2026-12-28). Step 6 (motion and timing). Built (2026-12-28).
 4. Step 7 (links and context). Built (2026-12-28). Step 8 (headings and structure). Built (2026-12-28).
-5. Step 9 (plain language). Next: ScanGov's Step 9 is merged (2026-12-28), so the same tool can be used.
-6. Steps 10 and 11.
+5. Step 9 (plain language). Built (2026-12-28).
+6. Steps 10 and 11. Next.
 7. Step 13.
 
 ## Done when

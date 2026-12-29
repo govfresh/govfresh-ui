@@ -24,8 +24,8 @@ const consumers = [
   // root. It renders these includes with Liquid (setLiquidOptions
   // jekyllInclude), so they are vendored byte-identical — never hand-ported.
   { name: 'schemaGov', dir: path.join(root, '..', '..', 'govfresh', 'schemaGov', 'public'), siteRoot: path.join(root, '..', '..', 'govfresh', 'schemaGov'), fontsPrefix: 'fonts/', partials: false,
-    includeOnly: ['nav.html', 'breadcrumb.html', 'footer.html', 'footer-nav.html', 'cta-banner.html', 'favicon.html', 'site-search.html'] },
-  { name: 'southern-unionists', dir: path.join(root, '..', '..', 'lukefretwell', 'southern-unionists'), fontsPrefix: '../fonts/', partials: true },
+    includeOnly: ['nav.html', 'breadcrumb.html', 'footer.html', 'footer-nav.html', 'cta-banner.html', 'favicon.html', 'site-search.html', 'abbr.html', 'term.html', 'glossary.html'] },
+  // southern-unionists is being archived (2026-12-28): no longer re-vendored.
 ];
 
 // sourcePath is relative to govfresh-ui; consumerPath is relative to the consumer
@@ -59,6 +59,10 @@ const trackedFiles = [
   { sourcePath: 'favicon/site.webmanifest', consumerPath: 'assets/img/favicon/site.webmanifest', partialsOnly: true },
   { sourcePath: 'data/services.json', consumerPath: '_data/services.json', partialsOnly: true },
   { sourcePath: 'data/icon_presets.json', consumerPath: '_data/icon_presets.json' },
+  // Plain language word lists (WCAG 3.1.3, 3.1.4): read by abbr.html,
+  // term.html, glossary.html and the content lint.
+  { sourcePath: 'data/abbreviations.json', consumerPath: '_data/abbreviations.json', addIfMissing: true },
+  { sourcePath: 'data/glossary.json', consumerPath: '_data/glossary.json', addIfMissing: true },
   { sourcePath: 'robots.txt', consumerPath: 'robots.txt', partialsOnly: true },
   { sourcePath: 'vendor/icons/arrow-up-right-from-square.svg', consumerPath: 'assets/img/icons/arrow-up-right-from-square.svg' },
   // Build tooling, not a served asset: lives in the site's root (siteRoot),

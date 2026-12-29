@@ -42,6 +42,16 @@ It renders nothing on the home page, the 404 page, or a page with `hideBreadcrum
 
 The current page's name is `crumb_current`, else the title. A layout can still pass `href` and `label` (and `current`) to override. Under Jekyll it reads `page.*`; under Eleventy, the top-level data. After it runs, `gf_crumb_shown` says whether it drew anything (`article.html` uses it for its top spacing).
 
+## `abbr.html`, `term.html` and `glossary.html`
+
+Plain language (WCAG AAA 3.1.3, 3.1.4). The words live in `data/abbreviations.json` (abbreviation to full form) and `data/glossary.json` (`slug`, `term`, `match`, `definition`), vendored to each site's `_data/` by `check-sync.js`. schemaGov reads them into `site.data` in `_data/site.js`.
+
+- `abbr.html` puts an abbreviation in a sentence with its full form: `{% include abbr.html a="WCAG" %}` renders `<abbr title="Web Content Accessibility Guidelines">WCAG</abbr>`. Use it the first time the abbreviation appears on a page, where writing "Full Form (ABBR)" would read badly, as in a heading.
+- `term.html` links a word to its glossary entry: `{% include term.html t="open-data" %}`, or `text="open datasets"` for other words. A plain link to `/glossary/#open-data` works the same.
+- `glossary.html` is the body of a site's `/glossary/` page: every word, then every abbreviation, each with an anchor. Use it in an `.html` page, not Markdown.
+
+An unknown key or slug fails `npm run lint:content`. `footer.html` links to `/glossary/` when the site has a glossary.
+
 ## `footer-nav.html`
 
 No params — reads `site.data.nav.docs` directly, same data source as `nav.html`. An optional `site.data.nav.footer` list (`title`, `url`) adds a second row of links that appear in the footer only, for pages that don't belong in the navbar.
