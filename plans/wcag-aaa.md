@@ -227,10 +227,16 @@ Result (2026-12-28): `npm run lint:structure` has zero errors and warnings on ev
 
 ## Step 13: Say what we meet (govfresh-standards, all sites)
 
-- [ ] Update `govfresh-standards/accessibility/README.md`: WCAG 2.2 AA baseline, plus the AAA criteria met, not met and not applicable (with reasons).
-- [ ] Update each site's accessibility statement (govfresh.github.io has one; add one where missing).
-- [ ] Switch every ramp-check config and component test to AAA.
-- [ ] Update the gf-ui skill and `CLAUDE.md` checks to the AAA bar.
+Built on `wcag-aaa-statement` branches in govfresh-ui, govfresh-standards and all three sites (2026-12-28); not yet merged.
+
+- [x] `govfresh-standards/accessibility/README.md`: WCAG 2.2 AA baseline, conformance partial (no hand testing), how it's checked, and a table of all 31 AAA criteria by site with the reasons for "not yet" and "N/A". govfresh.github.io 16 met, 9 not yet, 6 N/A; lukefretwell.github.io 17, 4, 10; schemaGov 20, 1, 10.
+- [x] Accessibility statements: govfresh.github.io's rewritten (it claimed full WCAG 2.1 AA); new ones on lukefretwell.github.io and schemaGov, at `/accessibility-statement/`. The shared `footer.html` links "Accessibility statement" on every page (govfresh.github.io's statement had no link to it). Each is in its site's ramp-check config.
+- [x] Every ramp-check config uses `policy: "wcag-aaa"`. Reading level stays a warning (ramp-check's default).
+- [x] The 2.4.12 findings at AAA: one real, the rest false alarms. Real: a link partly inside a sideways-scrolling table (schemaGov's spec) stayed cut off when focused, since browsers only scroll a fully hidden one; `js/theme.js` now scrolls the focused element and its ring fully into its scrolling box, on every site. Fixed in markup: schemaGov's vocabulary "Definition:" link is `gf-target`; govfresh.github.io's "(about PDFs)" note stays on one line. False alarms: a link that wraps inside a sentence (schemaGov's spec, a Signal post and a thought on govfresh.github.io), where ramp-check's sample points land on the next word or link; every drawn line of each link was checked visible. The allowlist can't be limited to a page (target `a` would mute the rule site-wide), so they're in `a11y-baseline.json` (page and screen setup each, expires 2027-06-27).
+- [x] Component tests: `tests/a11y.py` fails on A, AA and AAA (the `AAA=1` switch and `test:components:aaa` are gone). New check in `tests/cta-banner/`: a focused link half outside a wide table scrolls fully in, ring included (fails without the `theme.js` fix).
+- [x] gf-ui skill and govfresh-ui `README.md`: the AAA bar, the axe `wcag2aaa` tag, 7:1 contrast, 2.4.12 and 2.4.13, ramp-check at `wcag-aaa`, and when to use the baseline. The sites' `CLAUDE.md` files list no accessibility checks, so nothing to change there.
+
+Result (2026-12-28): ramp-check passes at `wcag-aaa` on all 3 sites with zero failures (govfresh.github.io 140 page states, lukefretwell.github.io 72, schemaGov 52), 4 baselined false alarms each on govfresh.github.io and schemaGov. Component tests pass with AAA failing (9 tests, 476 checks); `npm run lint` passes; `lint:content` and `lint:structure` have zero errors on all 3 sites; check-targets, check-measure and check-motion pass.
 
 ## Build order
 
@@ -240,11 +246,11 @@ Result (2026-12-28): `npm run lint:structure` has zero errors and warnings on ev
 4. Step 7 (links and context). Built (2026-12-28). Step 8 (headings and structure). Built (2026-12-28).
 5. Step 9 (plain language). Built (2026-12-28).
 6. Step 10 (media). Built (2026-12-28). Step 11 (forms, help and keyboard). Built (2026-12-28).
-7. Step 13. Next.
+7. Step 13. Built (2026-12-28).
 
 ## Done when
 
-- [ ] Every site's ramp-check runs at AAA with zero violations in light and dark, phone and desktop.
-- [ ] Every component test runs axe with `wcag2aaa` and passes.
-- [ ] `check-contrast.js`, `check-css.js` and the content lint pass in every repo.
-- [ ] govfresh-standards and each site's accessibility statement list what is met and what is not.
+- [x] Every site's ramp-check runs at AAA with zero violations in light and dark, phone and desktop (4 false alarms each baselined on govfresh.github.io and schemaGov, Step 13).
+- [x] Every component test runs axe with `wcag2aaa` and passes.
+- [x] `check-contrast.js`, `check-css.js` and the content lint pass in every repo (zero errors; archive content keeps its warnings).
+- [x] govfresh-standards and each site's accessibility statement list what is met and what is not.

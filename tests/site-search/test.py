@@ -11,7 +11,7 @@
 import os, sys
 from playwright.sync_api import sync_playwright
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from a11y import make_axe, summary
+from a11y import make_axe
 B = sys.argv[1]  # base url, e.g. http://127.0.0.1:8095/tests/site-search/
 OUT = sys.argv[2]
 fails = []
@@ -122,6 +122,5 @@ with sync_playwright() as p:
     check("Try again link loads it", len(fl.locator(".gf-search-name").all_inner_texts()) >= 8, fl.url)
     check("no script dialogs ran", not dialogs, dialogs)
     br.close()
-summary()
 print(f"{len(fails)} failed")
 sys.exit(1 if fails else 0)
