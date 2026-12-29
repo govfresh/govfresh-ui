@@ -197,10 +197,18 @@ Built on the `wcag-aaa-plain-language` branches in govfresh-ui, govfresh.github.
 
 Result (2026-12-28): `npm run lint:content` has zero errors in all 3 sites; schemaGov has zero warnings. Plain language warnings left are all in archive content kept as written: govfresh.github.io 2,093 (489 reading level, 890 abbreviation, 714 glossary word), lukefretwell.github.io 18 (one 2025 post). Component tests pass with `AAA=1` (9 tests, 471 checks); `npm run lint` passes in govfresh-ui; `npm run lint:structure` has zero errors and warnings on every built page (govfresh.github.io 951, lukefretwell.github.io 40, schemaGov 581). ramp-check passes on all 3 sites with zero failures, with `/glossary/` added to each config. Its reading-level warnings left: archive pages (govfresh.github.io's sampled book, DM, research, Signal and thought pages), each site index (a list of page names) and lukefretwell.github.io's testimonials page (other people's words). The 4 "focus partly covered" warnings on govfresh.github.io and 8 on schemaGov are the wrapped-link false alarm noted under Step 3.
 
-## Step 10: Media, 1.2.8 (govfresh-ui, govfresh.github.io, lukefretwell.github.io)
+## Step 10: Media, 1.2.1, 1.2.8 (govfresh-ui, govfresh.github.io, lukefretwell.github.io)
 
-- [ ] Every audio and video embed uses `media-transcript.html` with a full transcript.
-- [ ] Lint: an embed without a transcript fails.
+In progress on the `wcag-aaa-media` branches in govfresh-ui and govfresh.github.io (2026-12-28). lukefretwell.github.io and schemaGov have no audio or video.
+
+- [x] Check: `scripts/check-structure.mjs` fails a YouTube or Vimeo video, `<video>` or `<audio>` with no transcript of its own on the page (rule `media`; 1.2.1 for audio, AAA 1.2.8 for video), and a YouTube playlist, which can't have one transcript. `media-transcript.html` marks itself `data-transcript-for="<key>"` so each player is matched to its own. In a feed, a player passes when it names its transcript's address (`youtube.html transcript=`, `data-transcript-href` on `<audio>`) and the page links there. `scripts/test-structure.mjs` has 12 new samples (35 in all).
+- [x] `youtube.html` shows the video's transcript under the player whenever `_data/transcripts/<id>.yml` exists (`transcript_level`, default 3; `hide_transcript` for demos, which show it under the title). So a post with a video gets its transcript from a data file alone, and its words stay as written. govfresh.github.io's `video.html` uses it; the 2025-03-14 Signal post now shows its existing transcript.
+- [x] govfresh.github.io's `audio.html` shows a transcript under every player, not just podcasts (research overviews too), and the `/latest/` feed links "Transcript" next to each player whose transcript exists on the item's page (44px, named for the item).
+- [ ] Transcripts for the 19 research audio overviews (352 minutes, NotebookLM): no speech-to-text tool is installed.
+- [ ] Transcripts for 3 YouTube videos in Signal posts: Zloom4KMtzQ, si9iqF5uTFk, Furf5A8Jpbg.
+- [ ] Code for America's org page embeds a YouTube playlist.
+
+Result so far (2026-12-28): `npm run lint:structure` on govfresh.github.io finds 43 errors, all the items above (19 research pages, 19 of their feed players, 3 videos, 1 playlist; was 48 before the feed and video fixes). Component tests pass with `AAA=1` (9 tests, 471 checks); `npm run lint` passes in govfresh-ui; ramp-check and check-targets pass on govfresh.github.io (33 pages, a Signal post with a video added).
 
 ## Step 11: Forms, help and keyboard, 3.3.5, 3.3.6, 2.1.3 (govfresh-ui, all sites)
 
@@ -222,7 +230,7 @@ Result (2026-12-28): `npm run lint:content` has zero errors in all 3 sites; sche
 3. Step 2 (contrast). Built (2026-12-28). Step 3 (focus). Built (2026-12-28). Step 4 (targets). Built (2026-12-28). Step 5 (reading layout). Built (2026-12-28). Step 6 (motion and timing). Built (2026-12-28).
 4. Step 7 (links and context). Built (2026-12-28). Step 8 (headings and structure). Built (2026-12-28).
 5. Step 9 (plain language). Built (2026-12-28).
-6. Steps 10 and 11. Next.
+6. Step 10 (media). In progress: waiting on transcripts. Then Step 11.
 7. Step 13.
 
 ## Done when

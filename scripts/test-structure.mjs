@@ -11,6 +11,19 @@ const page = ({ head = NAV, crumb = CRUMB, main = '<h1>Title</h1>', foot = '<foo
   `<!DOCTYPE html><html><body>${head}${crumb}<main>${main}</main>${foot}</body></html>`;
 
 const cases = [
+  // Media (1.2.1, 1.2.8)
+  ['video with its transcript', 'a/index.html', page({ main: '<h1>T</h1><lite-youtube videoid="abc-123"></lite-youtube><div class="accordion gf-transcript" data-transcript-for="abc-123"></div>' }), []],
+  ['video with no transcript', 'a/index.html', page({ main: '<h1>T</h1><lite-youtube videoid="abc-123"></lite-youtube>' }), ['error media']],
+  ['video with another video\'s transcript', 'a/index.html', page({ main: '<h1>T</h1><lite-youtube videoid="abc"></lite-youtube><lite-youtube videoid="xyz"></lite-youtube><div class="accordion gf-transcript" data-transcript-for="abc"></div>' }), ['error media']],
+  ['YouTube frame with no transcript', 'a/index.html', page({ main: '<h1>T</h1><iframe title="V" src="https://www.youtube-nocookie.com/embed/abc?rel=0"></iframe>' }), ['error media']],
+  ['feed video links to its transcript', 'a/index.html', page({ main: '<h1>T</h1><lite-youtube videoid="abc" data-transcript-href="/d/#gf-transcript-abc-button"></lite-youtube><a href="/d/#gf-transcript-abc-button">Transcript</a>' }), []],
+  ['lite-youtube playlist', 'a/index.html', page({ main: '<h1>T</h1><lite-youtube videoid="videoseries?list=PL1"></lite-youtube>' }), ['error media']],
+  ['YouTube playlist', 'a/index.html', page({ main: '<h1>T</h1><iframe title="V" src="https://www.youtube.com/embed/videoseries?list=PL1"></iframe>' }), ['error media']],
+  ['Vimeo with its transcript', 'a/index.html', page({ main: '<h1>T</h1><iframe title="V" src="https://player.vimeo.com/video/42"></iframe><div class="accordion gf-transcript" data-transcript-for="42"></div>' }), []],
+  ['audio with its transcript', 'a/index.html', page({ main: '<h1>T</h1><audio controls><source src="/assets/audio/fedramp.mp3" type="audio/mpeg"></audio><div class="accordion gf-transcript" data-transcript-for="fedramp"></div>' }), []],
+  ['audio with no transcript', 'a/index.html', page({ main: '<h1>T</h1><audio controls src="/assets/audio/fedramp.mp3"></audio>' }), ['error media']],
+  ['feed audio links to its transcript', 'a/index.html', page({ main: '<h1>T</h1><audio src="/a/x.mp3" data-transcript-href="/x/#gf-transcript-x"></audio><a href="/x/#gf-transcript-x">Transcript</a>' }), []],
+  ['feed audio with a missing link', 'a/index.html', page({ main: '<h1>T</h1><audio src="/a/x.mp3" data-transcript-href="/x/#gf-transcript-x"></audio>' }), ['error media']],
   ['a good page', 'a/index.html', page(), []],
   ['home needs no breadcrumb', 'index.html', page({ crumb: '' }), []],
   ['no breadcrumb', 'a/index.html', page({ crumb: '' }), ['error breadcrumb']],
