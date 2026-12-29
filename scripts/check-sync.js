@@ -24,7 +24,7 @@ const consumers = [
   // root. It renders these includes with Liquid (setLiquidOptions
   // jekyllInclude), so they are vendored byte-identical — never hand-ported.
   { name: 'schemaGov', dir: path.join(root, '..', '..', 'govfresh', 'schemaGov', 'public'), siteRoot: path.join(root, '..', '..', 'govfresh', 'schemaGov'), fontsPrefix: 'fonts/', partials: false,
-    includeOnly: ['nav.html', 'footer.html', 'footer-nav.html', 'cta-banner.html', 'favicon.html', 'site-search.html'] },
+    includeOnly: ['nav.html', 'breadcrumb.html', 'footer.html', 'footer-nav.html', 'cta-banner.html', 'favicon.html', 'site-search.html'] },
   { name: 'southern-unionists', dir: path.join(root, '..', '..', 'lukefretwell', 'southern-unionists'), fontsPrefix: '../fonts/', partials: true },
 ];
 
@@ -64,6 +64,8 @@ const trackedFiles = [
   // Build tooling, not a served asset: lives in the site's root (siteRoot),
   // never in schemaGov's public/. Every site runs ramp-check with it.
   { sourcePath: 'scripts/gf-serve-site.mjs', consumerPath: 'scripts/gf-serve-site.mjs', siteRoot: true, addIfMissing: true },
+  // Every site lints its own content with it (npm run lint:content).
+  { sourcePath: 'scripts/check-content.mjs', consumerPath: 'scripts/check-content.mjs', siteRoot: true, addIfMissing: true },
 ];
 
 // includes/ and layouts/ are Jekyll partials vendored 1:1 by filename —

@@ -28,8 +28,7 @@
     }
     if (marker.directions) {
       var directions = link('https://www.google.com/maps/place/' + marker.lat + ',' + marker.lng, 'Directions', 'btn btn-sm');
-      directions.target = '_blank';
-      directions.rel = 'noopener';
+      directions.setAttribute('aria-label', 'Directions to ' + marker.title);
       box.appendChild(directions);
     }
     return box;

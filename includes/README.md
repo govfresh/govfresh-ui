@@ -6,6 +6,8 @@ Jekyll `_includes`-compatible partials, vendored (copied) into each consumer's o
 
 Site navigation with Bootstrap's native `.navbar`/`.navbar-collapse` (mobile toggle is `data-bs-toggle="collapse"` — no custom JS). Logo and per-item icons are both conditional, driven by two naming conventions rather than being hardcoded per site:
 
+The link to the current page gets `aria-current="page"`. On a page inside a section (`/work/openacr` under `/work`), the section's link gets `aria-current="true"` and looks the same (WCAG AAA 2.4.8). `/about`, `/about/` and `/about.html` count as the same page.
+
 ### Logo convention
 
 Set `logo: <include-filename>` in `_config.yml` to point at a partial (found in the consumer's own `_includes/`) that renders the brand mark. If `site.logo` is unset, `nav.html` falls back to plain text: `{{ site.title }}`.
@@ -24,11 +26,21 @@ This is why the same `nav.html` already renders correctly for both current consu
 
 ## `breadcrumb.html`
 
-Params: `href`, `label`. Deliberately takes explicit params rather than reading page front matter directly, because the two current consumers name their front matter differently (`page.parent`/`page.folder` vs. `page.folder`/`page.label`) — the shared include doesn't force either site to rename its content's front matter; each call site maps its own fields to the params instead:
+Where the reader is (WCAG AAA 2.4.8): Home, then the parent section, then the current page as plain text marked `aria-current="page"`. Every layout includes it right after `nav.html`, with no params:
 
 ```liquid
-{% include breadcrumb.html href=page.parent label=page.folder %}
+{% include nav.html %}
+{% include breadcrumb.html %}
 ```
+
+It renders nothing on the home page, the 404 page, or a page with `hideBreadcrumb: true`. It reads the parent from page data, so the sites keep their own front matter names:
+
+- `crumb_href` and `crumb_label` (southern-unionists' generated pages, `article.html`);
+- otherwise `parent` and `label` (or `folder`), the way `post.html` names them; the link is `/<parent>/`;
+- `breadcrumbParent: false` leaves the parent out, for pages with no section (govfresh.github.io's `_pages`). A parent that is the page itself is left out too;
+- `crumbs`, a list of `{ label, href }`, for a deeper trail (schemaGov's term pages: Vocabulary, then the term's set). In Eleventy, compute it with a function in a `.11tydata.js` file: a list in front matter is shared by every paginated page.
+
+The current page's name is `crumb_current`, else the title. A layout can still pass `href` and `label` (and `current`) to override. Under Jekyll it reads `page.*`; under Eleventy, the top-level data. After it runs, `gf_crumb_shown` says whether it drew anything (`article.html` uses it for its top spacing).
 
 ## `footer-nav.html`
 
@@ -36,7 +48,7 @@ No params — reads `site.data.nav.docs` directly, same data source as `nav.html
 
 ## `link-list.html`
 
-A headed list of links, for sources and related pages. Params: `items` (each with `title` or `name`, `url` or `link`, optional `source`), `heading`, optional `id`. Absolute links open in a new tab. Renders nothing when the list is empty.
+A headed list of links, for sources and related pages. Params: `items` (each with `title` or `name`, `url` or `link`, optional `source`), `heading`, optional `id`. Links open in the same tab, like every link (WCAG 3.2.5). Renders nothing when the list is empty.
 
 ```liquid
 {% include link-list.html items=page.sources heading="Links" %}

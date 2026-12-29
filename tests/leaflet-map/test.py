@@ -64,6 +64,15 @@ with sync_playwright() as p:
         check(f"popup and credit line spacing 1.5 or more ({scheme})", len(lh) == 2 and min(lh) >= 1.49, lh)
         axe(pg, f"desktop {scheme}, popup open")
         pg.screenshot(path=f"{OUT}/map-{scheme}.png")
+        # Each Directions link names its place and opens in the same tab
+        # (AAA 2.4.9, 3.2.5).
+        names = pg.evaluate("""async () => { const out = [];
+          for (const m of document.querySelectorAll('.leaflet-marker-icon')) {
+            m.click(); await new Promise(r => setTimeout(r, 150));
+            for (const a of document.querySelectorAll('.leaflet-popup-content a, .gf-map table a'))
+              if (a.textContent.trim() === 'Directions') out.push([a.getAttribute('aria-label'), a.target]);
+          } return out; }""")
+        check(f"Directions links name their place, same tab ({scheme})", names and all(n and n.startswith("Directions to ") and not t for n, t in names), names)
         pg.close()
 
     # Phone, light and dark: swipe scrolls the page, hint shows, map leaves
